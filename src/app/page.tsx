@@ -1,214 +1,241 @@
-'use client';
-
-import React, { useMemo, useState } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import { BIRDS } from '@/data/birds';
-import { TRAIL_SCENARIOS } from '@/data/scenarios';
 import {
-  getBirdMasteryLevel,
-  getGuideRank,
-  useGuideProgress,
-} from '@/lib/progress';
-import StoryDeck from '@/components/StoryDeck';
-import WinterSpotter from '@/components/WinterSpotter';
-import TrailHostGame from '@/components/TrailHostGame';
-import {
-  Award,
+  ArrowRight,
   Binoculars,
   BookOpen,
+  Check,
   Flame,
+  Library,
   MessageSquareQuote,
   MountainSnow,
-  RotateCcw,
-  Star,
+  Sparkles,
 } from 'lucide-react';
 
-type ActiveTab = 'deck' | 'spotter' | 'host';
-
-export default function HomePage() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('deck');
-  const {
-    progress,
-    hydrated,
-    markCardRead,
-    recordSpotterAnswer,
-    recordScenarioMastered,
-    resetProgress,
-  } = useGuideProgress();
-
-  const rank = useMemo(() => getGuideRank(progress.xp), [progress.xp]);
-
-  const masteredBirdsCount = useMemo(() => {
-    return BIRDS.filter((b) => getBirdMasteryLevel(progress.birds[b.id]) >= 2).length;
-  }, [progress.birds]);
-
-  const cardsReadCount = useMemo(() => {
-    return BIRDS.filter((b) => progress.birds[b.id]?.cardRead).length;
-  }, [progress.birds]);
-
-  const rankProgressPct = useMemo(() => {
-    if (!rank.nextXp) return 100;
-    const span = rank.nextXp - rank.minXp;
-    const gained = progress.xp - rank.minXp;
-    return Math.min(100, Math.max(4, Math.round((gained / span) * 100)));
-  }, [progress.xp, rank]);
+export default function LandingChoicePage() {
+  const previewBirds = BIRDS.slice(0, 6);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Expedition Header & Guide Rank HUD */}
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-lg sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            {/* Brand Identity */}
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-400 to-amber-400 p-0.5 shadow-lg shadow-teal-500/15">
-                <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                  <MountainSnow className="w-5 h-5 text-teal-300" />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                    Yellowstone Bird Host
-                  </h1>
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-teal-500/15 text-teal-300 border border-teal-400/30">
-                    Snowmobile Guide Academy
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Winter wildlife spotting & NW Wyoming trail lore that guests actually remember
-                </p>
+    <div className="min-h-screen flex flex-col justify-between">
+      {/* Top Bar */}
+      <header className="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-amber-400 p-0.5">
+              <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                <MountainSnow className="w-4 h-4 text-teal-300" />
               </div>
             </div>
-
-            {/* Live Guide Stats Pills */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
-                <Award className="w-4 h-4 text-amber-400 shrink-0" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white">
-                      {hydrated ? rank.title : 'Rookie Trail Guide'}
-                    </span>
-                    <span className="text-[11px] font-semibold text-amber-300">
-                      {hydrated ? progress.xp : 0} XP
-                    </span>
-                  </div>
-                  <div className="w-28 sm:w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
-                    <div
-                      className="h-full bg-gradient-to-r from-teal-400 to-amber-400 transition-all duration-500"
-                      style={{ width: `${hydrated ? rankProgressPct : 4}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="hidden md:flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                <span className="font-bold text-white">{hydrated ? masteredBirdsCount : 0}/20</span>
-                <span className="text-slate-400">Familiar+</span>
-              </div>
-
-              <div className="hidden md:flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                <span className="font-bold text-white">{hydrated ? progress.bestStreak : 0}</span>
-                <span className="text-slate-400">Best Streak</span>
-              </div>
+            <div>
+              <span className="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                Yellowstone Bird Host
+              </span>
+              <span className="hidden sm:inline text-xs text-slate-400 ml-2">
+                · Snowmobile Guide Field Academy
+              </span>
             </div>
           </div>
 
-          {/* Primary Mode Navigation Tabs */}
-          <nav className="grid grid-cols-3 gap-2 pt-0.5">
-            <button
-              onClick={() => setActiveTab('deck')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition border cursor-pointer ${
-                activeTab === 'deck'
-                  ? 'bg-gradient-to-r from-teal-400/20 to-cyan-400/10 text-teal-200 border-teal-400/50 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-300 border-slate-800/80 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <BookOpen className="w-4 h-4 shrink-0" />
-              <span className="truncate">Story Cards</span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] bg-slate-950/70 text-slate-300">
-                {hydrated ? cardsReadCount : 0}/20
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('spotter')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition border cursor-pointer ${
-                activeTab === 'spotter'
-                  ? 'bg-gradient-to-r from-amber-400/20 to-orange-400/10 text-amber-200 border-amber-400/50 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-300 border-slate-800/80 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <Binoculars className="w-4 h-4 shrink-0" />
-              <span className="truncate">Winter Spotter</span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] bg-slate-950/70 text-amber-300">
-                Arcade ID
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('host')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition border cursor-pointer ${
-                activeTab === 'host'
-                  ? 'bg-gradient-to-r from-emerald-400/20 to-teal-400/10 text-emerald-200 border-emerald-400/50 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-300 border-slate-800/80 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <MessageSquareQuote className="w-4 h-4 shrink-0" />
-              <span className="truncate">Trail Host</span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] bg-slate-950/70 text-emerald-300">
-                {hydrated ? progress.scenariosCompleted.length : 0}/{TRAIL_SCENARIOS.length}
-              </span>
-            </button>
-          </nav>
+          <span className="text-xs font-medium text-slate-400">
+            20 Greater Yellowstone Species · NW Wyoming Lore
+          </span>
         </div>
       </header>
 
-      {/* Main Content Stage */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {activeTab === 'deck' && (
-          <StoryDeck
-            birdRecords={progress.birds}
-            onMarkRead={markCardRead}
-            onJumpToSpotter={() => setActiveTab('spotter')}
-          />
-        )}
+      {/* Main Hero & Dual Choice Cards */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+        {/* Hero Intro */}
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-semibold text-teal-300">
+            <MountainSnow className="w-3.5 h-3.5 text-amber-400" />
+            Yellowstone National Park · Winter Tour Guide Training
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Choose How You Want to Learn the Park’s Birds
+          </h1>
+          <p className="text-sm sm:text-lg text-slate-300 leading-relaxed">
+            Same 20 Greater Yellowstone species and northwest Wyoming winter insights—pick the
+            classic static slide binder or jump into the modern interactive trainer.
+          </p>
+        </div>
 
-        {activeTab === 'spotter' && (
-          <WinterSpotter progress={progress} onAnswer={recordSpotterAnswer} />
-        )}
+        {/* Two Choice Cards: Old School vs. New School */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+          {/* OLD SCHOOL CARD */}
+          <Link
+            href="/old-school"
+            className="group relative rounded-3xl bg-[#f3efe6] text-stone-900 border-2 border-stone-400 hover:border-amber-500 p-6 sm:p-8 shadow-2xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden"
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-2 border-b-2 border-stone-800 pb-3">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-stone-900 text-amber-400 font-mono text-xs font-bold uppercase tracking-wider">
+                  <Library className="w-3.5 h-3.5" />
+                  Old School
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-widest text-stone-600">
+                  Manual No. YNP-AV-20
+                </span>
+              </div>
 
-        {activeTab === 'host' && (
-          <TrailHostGame
-            completedIds={progress.scenariosCompleted}
-            onScenarioMastered={recordScenarioMastered}
-          />
-        )}
+              <div className="space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+                  The Static Slide Deck &amp; Reference Library
+                </h2>
+                <p className="text-sm sm:text-base font-serif text-stone-700 leading-relaxed">
+                  Classic classroom-style learning. Browse a complete Master Species Index and click
+                  slide-by-slide through 20 structured static reference pages.
+                </p>
+              </div>
+
+              {/* Mini Slide Preview Strip */}
+              <div className="bg-white border border-stone-300 p-3.5 shadow-sm space-y-2">
+                <div className="flex items-center justify-between text-[10px] font-mono text-stone-500 uppercase">
+                  <span>Sample Syllabus Plates</span>
+                  <span>Slides #01 – #20</span>
+                </div>
+                <ul className="space-y-2 text-xs sm:text-sm font-serif text-stone-800">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-stone-800 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Master Index Page</strong> organizing winter-resident core species and
+                      warm-season park icons
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-stone-800 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>20 Dedicated Static Species Slides</strong> with taxonomy tables,
+                      numbered field marks, and sequential Prev / Next controls
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-stone-800 shrink-0 mt-0.5" />
+                    <span>
+                      Quiet, distraction-free reading—no streaks, XP bars, or quiz rounds
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-stone-300 flex items-center justify-between">
+              <span className="font-mono text-xs uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" />
+                Index + 20 Static Slides
+              </span>
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-stone-900 group-hover:bg-amber-700 text-white font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition">
+                Open Slide Library
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
+              </span>
+            </div>
+          </Link>
+
+          {/* NEW SCHOOL CARD */}
+          <Link
+            href="/new-school"
+            className="group relative rounded-3xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 text-white border-2 border-teal-400/50 hover:border-amber-400 p-6 sm:p-8 shadow-2xl shadow-teal-950/30 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden"
+          >
+            {/* Subtle glow accent */}
+            <div className="pointer-events-none absolute -top-24 -right-24 w-56 h-56 rounded-full bg-teal-400/15 blur-3xl" />
+
+            <div className="relative space-y-5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-400/20 border border-teal-400/40 text-teal-200 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  New School
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                  <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  Interactive Trainer
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Interactive Story Cards, Spotter &amp; Trail Host
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Built so training never feels like memorizing high-school chemistry. Learn by
+                  playing rapid river-steam sighting rounds and coaching real guest moments.
+                </p>
+              </div>
+
+              {/* Feature Highlights Box */}
+              <div className="bg-slate-950/75 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                  3 Interactive Modes Inside
+                </div>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
+                  <li className="flex items-start gap-2.5">
+                    <Binoculars className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Winter Spotter Arcade:</strong> Photo sightings + reverse local-lore
+                      challenges powered by smart spaced repetition
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <MessageSquareQuote className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Trail Host Simulator:</strong> Practice answering real guest questions
+                      at 10 Yellowstone snowmobile pullouts
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Corridor Story Deck:</strong> Filter by tour route, earn XP &amp;
+                      Guide Ranks, and track 3-star mastery on your device
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="relative pt-6 mt-6 border-t border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400">
+                Instant access · Saves locally
+              </span>
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 group-hover:from-amber-300 group-hover:to-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-teal-500/20 transition">
+                Launch New School App
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Preview Strip of Species Covered */}
+        <div className="pt-2 space-y-3">
+          <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+            <span className="uppercase tracking-wider font-semibold">
+              Featured Greater Yellowstone Species Inside Both Modes
+            </span>
+            <span>Trumpeter Swan · American Dipper · Great Gray Owl + 17 more</span>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            {previewBirds.map((bird) => (
+              <div
+                key={bird.id}
+                className="relative h-24 rounded-2xl overflow-hidden border border-slate-800/90 bg-slate-950"
+              >
+                <img
+                  src={bird.image}
+                  alt={bird.commonName}
+                  className="w-full h-full object-cover opacity-85"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
+                <span className="absolute bottom-1.5 left-2 right-2 text-[11px] font-bold text-white truncate">
+                  {bird.commonName}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/70 py-5 px-4 sm:px-6 text-xs text-slate-400">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div>
-            Built for Greater Yellowstone winter snowmobile guides · Bird photography via Wikimedia
-            Commons · Progress saves automatically on this device.
-          </div>
-          {hydrated && progress.xp > 0 && (
-            <button
-              onClick={() => {
-                if (window.confirm('Reset your Guide XP, streaks, and mastered birds on this device?')) {
-                  resetProgress();
-                }
-              }}
-              className="inline-flex items-center gap-1 text-slate-400 hover:text-rose-300 transition cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Local Progress
-            </button>
-          )}
-        </div>
+      <footer className="border-t border-slate-800/70 py-5 px-4 sm:px-6 text-xs text-slate-400 text-center">
+        Yellowstone National Park Snowmobile Guide Training · Switch freely between Old School and
+        New School anytime.
       </footer>
     </div>
   );
