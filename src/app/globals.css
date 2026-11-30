@@ -3,49 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --bg-deep: #081119;
-  --bg-card: #101e2b;
+  --bg-deep: #050512;
   --fg-snow: #f4f8fb;
 }
 
 body {
   background-color: var(--bg-deep);
   color: var(--fg-snow);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle geothermal mist gradient background */
-.geyser-backdrop {
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(45, 212, 191, 0.14), transparent),
-    radial-gradient(ellipse 65% 45% at 85% 0%, rgba(245, 158, 11, 0.12), transparent),
-    linear-gradient(180deg, #081119 0%, #0b1722 60%, #081119 100%);
-}
-
-/* Hide scrollbars on horizontal corridor filter pills */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* 16-Bit Sega Genesis Landing Menu Styles */
+/* Unified 16-Bit Sega Genesis Backdrop & Overlays */
 .genesis-screen {
-  background-color: #050510;
+  background-color: #050512;
   background-image:
-    linear-gradient(180deg, #04040f 0%, #090d2a 58%, #150b2e 100%);
+    linear-gradient(180deg, #040410 0%, #090e2c 58%, #130a2b 100%);
 }
 
 .genesis-grid {
   background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.22) 1px, transparent 1px);
-  mask-image: linear-gradient(to bottom, transparent 10%, black 75%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 10%, black 75%);
+    linear-gradient(to right, rgba(37, 99, 235, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.2) 1px, transparent 1px);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, black 80%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, black 80%);
 }
 
 .genesis-scanlines {
@@ -53,11 +35,12 @@ body {
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.34) 3px,
-    rgba(0, 0, 0, 0.34) 4px
+    rgba(0, 0, 0, 0.26) 3px,
+    rgba(0, 0, 0, 0.26) 4px
   );
 }
 
+/* Beveled 16-Bit Chrome Title */
 .genesis-chrome-title {
   background: linear-gradient(
     180deg,
@@ -71,29 +54,61 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 0 #090d26) drop-shadow(0 6px 14px rgba(37, 99, 235, 0.5));
+  filter: drop-shadow(0 4px 0 #050718) drop-shadow(0 6px 14px rgba(37, 99, 235, 0.45));
+}
+
+/* Beveled 16-Bit Panels & Arcade Controls */
+.genesis-panel {
+  background: linear-gradient(180deg, rgba(13, 22, 62, 0.94) 0%, rgba(8, 13, 38, 0.97) 100%);
+  border: 2px solid #2563eb;
+  box-shadow:
+    inset 0 2px 0 rgba(147, 197, 253, 0.22),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.6),
+    0 6px 0 #03040d;
+}
+
+.genesis-subpanel {
+  background-color: rgba(5, 8, 26, 0.85);
+  border: 2px solid #1e3a8a;
 }
 
 .genesis-btn {
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.3),
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
     inset 0 -4px 0 rgba(0, 0, 0, 0.55),
-    0 6px 0 #040614;
+    0 5px 0 #03040d;
 }
 
-.genesis-btn:active {
-  transform: translateY(3px);
+.genesis-btn:active:not(:disabled) {
+  transform: translateY(2px);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.2),
     inset 0 -2px 0 rgba(0, 0, 0, 0.55),
-    0 3px 0 #040614;
+    0 3px 0 #03040d;
+}
+
+.genesis-select {
+  background-color: #070c26;
+  border: 2px solid #3b82f6;
+  color: #f8fafc;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.genesis-select:focus {
+  outline: none;
+  border-color: #fde047;
 }
 
 @keyframes genesisBlink {
   0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0.2; }
+  50%, 100% { opacity: 0.22; }
 }
 
 .genesis-blink {
   animation: genesisBlink 1.15s infinite;
+}
+
+/* Keep prose body copy super readable inside retro boxes */
+.genesis-body-font {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

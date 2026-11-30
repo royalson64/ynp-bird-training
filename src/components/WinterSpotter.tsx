@@ -3,18 +3,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BIRDS, BirdSpecies } from '@/data/birds';
 import { GuideProgress, pickWeightedBirds } from '@/lib/progress';
-import {
-  Award,
-  CheckCircle2,
-  Eye,
-  Flame,
-  HelpCircle,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-  XCircle,
-  Zap,
-} from 'lucide-react';
 
 interface WinterSpotterProps {
   progress: GuideProgress;
@@ -43,7 +31,6 @@ function shuffleArray<T>(items: T[]): T[] {
 function buildRoundQuestions(progress: GuideProgress): SpotterRoundQuestion[] {
   const targets = pickWeightedBirds(progress, ROUND_LENGTH, true);
   return targets.map((target, idx) => {
-    // Prefer plausible distractors from same season/habitat first
     const otherBirds = BIRDS.filter((b) => b.id !== target.id);
     const sameCorridor = otherBirds.filter((b) =>
       b.corridors.some((c) => target.corridors.includes(c))
@@ -51,7 +38,6 @@ function buildRoundQuestions(progress: GuideProgress): SpotterRoundQuestion[] {
     const distractorPool =
       sameCorridor.length >= 4 ? shuffleArray(sameCorridor) : shuffleArray(otherBirds);
     const distractors = distractorPool.slice(0, 3);
-    // Mix visual ID rounds with lore-to-photo rounds so it never feels repetitive!
     const type: QuestionType = idx % 3 === 2 ? 'lore-to-photo' : 'photo-to-name';
     return {
       target,
@@ -116,8 +102,8 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
 
   if (!current) {
     return (
-      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-10 text-center text-slate-300">
-        Warming up binoculars...
+      <div className="genesis-panel p-10 text-center text-cyan-300 uppercase tracking-widest">
+        LOADING PATROL STAGE...
       </div>
     );
   }
@@ -125,45 +111,39 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
   if (finished) {
     const pct = Math.round((roundScore / questions.length) * 100);
     return (
-      <div className="bg-slate-900/85 border border-slate-800 rounded-3xl p-7 sm:p-10 max-w-2xl mx-auto text-center space-y-6 shadow-2xl">
-        <div className="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto">
-          <Trophy className="w-8 h-8" />
+      <div className="genesis-panel p-7 sm:p-10 max-w-2xl mx-auto text-center space-y-6">
+        <div className="text-xs font-black uppercase tracking-[0.25em] text-cyan-300">
+          STAGE CLEAR · PATROL COMPLETE
         </div>
-        <div className="space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-300">
-            Patrol Run Complete
-          </p>
-          <h2 className="text-3xl font-bold text-white">
-            {roundScore} / {questions.length} Sightings Nailed ({pct}%)
-          </h2>
-          <p className="text-sm text-slate-300">
-            {pct >= 85
-              ? 'Sharp eyes! You’re ready to call out wildlife through thick Madison River steam.'
-              : 'Every miss automatically boosts that species in your next patrol via spaced repetition!'}
-          </p>
-        </div>
+        <h2 className="text-3xl sm:text-4xl font-black italic uppercase tracking-wider genesis-chrome-title">
+          {roundScore} / {questions.length} SIGHTINGS ({pct}%)
+        </h2>
+        <p className="text-sm text-blue-200 genesis-body-font">
+          {pct >= 85
+            ? 'S-Rank eagle eyes! You are ready to spot wildlife through thick river steam.'
+            : 'Missed birds automatically appear more often in your next patrol.'}
+        </p>
 
         <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
-            <div className="text-xs text-slate-400">XP Earned</div>
-            <div className="text-xl font-bold text-amber-300">+{roundXp}</div>
+          <div className="genesis-subpanel p-3">
+            <div className="text-[10px] uppercase text-blue-300">XP GAINED</div>
+            <div className="text-xl font-black text-yellow-300">+{roundXp}</div>
           </div>
-          <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
-            <div className="text-xs text-slate-400">Current Streak</div>
-            <div className="text-xl font-bold text-orange-300">{streak}</div>
+          <div className="genesis-subpanel p-3">
+            <div className="text-[10px] uppercase text-blue-300">STREAK</div>
+            <div className="text-xl font-black text-orange-300">{streak}</div>
           </div>
-          <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
-            <div className="text-xs text-slate-400">Best Streak</div>
-            <div className="text-xl font-bold text-teal-300">{progress.bestStreak}</div>
+          <div className="genesis-subpanel p-3">
+            <div className="text-[10px] uppercase text-blue-300">BEST</div>
+            <div className="text-xl font-black text-cyan-300">{progress.bestStreak}</div>
           </div>
         </div>
 
         <button
           onClick={startNewRound}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/20 transition cursor-pointer"
+          className="genesis-btn px-6 py-3 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-sm font-black uppercase tracking-[0.18em] text-white cursor-pointer"
         >
-          <RotateCcw className="w-4 h-4" />
-          Launch Next 8-Sighting Patrol
+          ► PLAY NEXT 8-BIRD STAGE
         </button>
       </div>
     );
@@ -173,192 +153,181 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
   const isCorrect = selectedId === current.target.id;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      {/* Round HUD Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200">
-            Sighting {qIndex + 1} / {questions.length}
-          </span>
-          <span className="text-xs text-slate-400 hidden sm:inline">
-            Smart Spaced Repetition prioritizes unseen & missed winter birds
+    <div className="space-y-5">
+      {/* Stage Status Strip */}
+      <div className="genesis-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="font-black uppercase tracking-[0.18em] text-cyan-300">
+          STAGE {String(qIndex + 1).padStart(2, '0')} / {String(questions.length).padStart(2, '0')}
+          <span className="hidden sm:inline text-blue-300 ml-3 font-normal">
+            {current.type === 'photo-to-name' ? '· VISUAL ID' : '· LORE MATCH'}
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-orange-500/15 border border-orange-400/30 text-orange-300 text-xs font-bold">
-            <Flame className="w-4 h-4 fill-orange-400 text-orange-400" />
-            Streak: {streak}
-          </div>
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
-            <Zap className="w-3.5 h-3.5" />+{roundXp} XP
-          </div>
+        <div className="flex items-center gap-3 font-black uppercase">
+          <span className="px-2.5 py-1 bg-[#05081c] border border-orange-400/60 text-orange-300">
+            STREAK x{streak}
+          </span>
+          <span className="px-2.5 py-1 bg-[#05081c] border border-yellow-400/60 text-yellow-300">
+            +{roundXp} XP
+          </span>
         </div>
       </div>
 
-      {/* Main Challenge Card */}
-      <div className="bg-slate-900/85 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+      {/* Main Arcade Challenge Box */}
+      <div className="genesis-panel overflow-hidden">
         {current.type === 'photo-to-name' ? (
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Mystery Sighting Photo */}
-            <div className="lg:col-span-6 relative bg-slate-950 min-h-[290px] sm:min-h-[360px]">
-              <img
-                src={current.target.image}
-                alt="Mystery Yellowstone Bird Sighting"
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/30" />
-
-              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-950/80 text-teal-200 border border-teal-400/30 backdrop-blur-md">
-                  Spotter Challenge · Visual ID
+            {/* Photo Frame */}
+            <div className="lg:col-span-6 p-5 border-b-2 lg:border-b-0 lg:border-r-2 border-blue-800/80 bg-[#060a22]/70 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-black uppercase tracking-wider text-yellow-300">
+                  IDENTIFY THIS PARK BIRD
                 </span>
                 {!isAnswered && !usedHint && (
                   <button
                     onClick={() => setUsedHint(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400 text-slate-950 shadow cursor-pointer hover:bg-amber-300 transition"
+                    className="genesis-btn px-2.5 py-1 bg-slate-900 border border-yellow-300 text-[11px] font-bold uppercase text-yellow-300 cursor-pointer"
                   >
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    Binocular Hint
+                    [HINT]
                   </button>
                 )}
               </div>
 
+              <div className="aspect-[4/3] w-full bg-slate-950 border-2 border-blue-500 overflow-hidden">
+                <img
+                  src={current.target.image}
+                  alt="Mystery Yellowstone Bird"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+
               {usedHint && (
-                <div className="absolute bottom-3.5 left-3.5 right-3.5 bg-slate-950/90 border border-amber-400/40 rounded-2xl p-3.5 backdrop-blur-md space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5" />
-                    Field Clue ({current.target.corridors[0]})
-                  </div>
-                  <p className="text-xs text-slate-200">{current.target.quickIdMarks[0]}</p>
+                <div className="genesis-subpanel border-yellow-400/70 p-3 text-xs genesis-body-font text-yellow-100">
+                  <strong className="font-mono uppercase text-yellow-300">CLUE: </strong>
+                  {current.target.quickIdMarks[0]}
                 </div>
               )}
             </div>
 
-            {/* Choices Column */}
+            {/* Answer Buttons */}
             <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  A guest points from their sled—what bird are you looking at?
-                </div>
-                <div className="space-y-2.5">
-                  {current.choices.map((choice) => {
-                    const isPicked = selectedId === choice.id;
-                    const isRightOption = choice.id === current.target.id;
+              <div className="space-y-2.5">
+                {current.choices.map((choice, idx) => {
+                  const isPicked = selectedId === choice.id;
+                  const isRightOption = choice.id === current.target.id;
 
-                    let btnClass =
-                      'bg-slate-950/70 border-slate-800 hover:border-teal-400/60 text-slate-100';
-                    if (isAnswered) {
-                      if (isRightOption) {
-                        btnClass =
-                          'bg-emerald-500/20 border-emerald-400 text-emerald-100 ring-1 ring-emerald-400/40';
-                      } else if (isPicked) {
-                        btnClass = 'bg-rose-500/20 border-rose-400 text-rose-100';
-                      } else {
-                        btnClass = 'bg-slate-950/40 border-slate-800/50 text-slate-500';
-                      }
+                  let btnStyle =
+                    'bg-slate-900/90 border-blue-700 hover:border-yellow-300 text-white';
+                  if (isAnswered) {
+                    if (isRightOption) {
+                      btnStyle = 'bg-emerald-800/80 border-yellow-300 text-white';
+                    } else if (isPicked) {
+                      btnStyle = 'bg-rose-900/80 border-rose-400 text-rose-100';
+                    } else {
+                      btnStyle = 'bg-slate-950/60 border-blue-950 text-slate-500';
                     }
+                  }
 
-                    return (
-                      <button
-                        key={choice.id}
-                        disabled={isAnswered}
-                        onClick={() => handleChoice(choice.id)}
-                        className={`w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                          !isAnswered ? 'cursor-pointer' : 'cursor-default'
-                        } ${btnClass}`}
-                      >
-                        <div>
-                          <div className="font-bold text-sm sm:text-base">{choice.commonName}</div>
-                          <div className="text-xs opacity-75">“{choice.nickname}”</div>
+                  return (
+                    <button
+                      key={choice.id}
+                      disabled={isAnswered}
+                      onClick={() => handleChoice(choice.id)}
+                      className={`genesis-btn w-full text-left px-4 py-3 border-2 transition flex items-center justify-between gap-3 ${
+                        !isAnswered ? 'cursor-pointer' : 'cursor-default'
+                      } ${btnStyle}`}
+                    >
+                      <div>
+                        <div className="text-sm font-black uppercase tracking-wider">
+                          <span className="text-yellow-300 mr-2">
+                            {String.fromCharCode(65 + idx)}.
+                          </span>
+                          {choice.commonName}
                         </div>
-                        {isAnswered && isRightOption && (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                        )}
-                        {isAnswered && isPicked && !isRightOption && (
-                          <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                        <div className="text-[11px] text-blue-300 pl-6">“{choice.nickname}”</div>
+                      </div>
+                      {isAnswered && isRightOption && (
+                        <span className="text-xs font-black text-yellow-300">OK!</span>
+                      )}
+                      {isAnswered && isPicked && !isRightOption && (
+                        <span className="text-xs font-black text-rose-300">MISS</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {isAnswered && (
-                <div className="space-y-3 pt-2 border-t border-slate-800">
+                <div className="space-y-3 pt-3 border-t-2 border-blue-900/80">
                   <div
-                    className={`rounded-2xl p-3.5 border ${
-                      isCorrect
-                        ? 'bg-emerald-500/10 border-emerald-400/30'
-                        : 'bg-amber-500/10 border-amber-400/30'
+                    className={`genesis-subpanel p-3.5 ${
+                      isCorrect ? 'border-emerald-400' : 'border-yellow-400'
                     }`}
                   >
-                    <div className="text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5 text-amber-300">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      {isCorrect ? 'Nailed It! Host Talking Point:' : `It’s a ${current.target.commonName}!`}
+                    <div className="text-[11px] font-black uppercase tracking-wider text-yellow-300 mb-1">
+                      {isCorrect
+                        ? '► DIRECT HIT! HOST TALKING POINT:'
+                        : `► ANSWER: ${current.target.commonName.toUpperCase()}`}
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-100 leading-relaxed genesis-body-font">
                       {current.target.guestHook}
                     </p>
                   </div>
+
                   <button
                     onClick={handleNext}
-                    className="w-full py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm transition cursor-pointer"
+                    className="genesis-btn w-full py-3 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-xs sm:text-sm font-black uppercase tracking-[0.18em] text-white cursor-pointer"
                   >
-                    {qIndex + 1 >= questions.length ? 'See Patrol Results →' : 'Next Sighting →'}
+                    {qIndex + 1 >= questions.length ? '► STAGE RESULTS' : '► NEXT SIGHTING'}
                   </button>
                 </div>
               )}
             </div>
           </div>
         ) : (
-          /* Lore-to-Photo Challenge: Read the NW Wyoming secret, click the matching bird photo! */
-          <div className="p-5 sm:p-7 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/30">
-                Reverse Challenge · Match the Yellowstone Lore to the Bird!
+          /* Reverse Lore-to-Photo Round */
+          <div className="p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-black uppercase tracking-[0.18em] text-yellow-300">
+                ► BONUS ROUND: MATCH THE LOCAL LORE TO THE BIRD
               </span>
               {!isAnswered && !usedHint && (
                 <button
                   onClick={() => setUsedHint(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-amber-300 border border-amber-400/30 cursor-pointer hover:bg-slate-700"
+                  className="genesis-btn px-2.5 py-1 bg-slate-900 border border-yellow-300 text-[11px] font-bold uppercase text-yellow-300 cursor-pointer"
                 >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  Field Mark Hint
+                  [HINT]
                 </button>
               )}
             </div>
 
-            <div className="bg-slate-950/75 border border-slate-800 rounded-2xl p-5 space-y-2">
-              <div className="text-xs uppercase tracking-wider text-teal-300 font-bold">
-                Which Yellowstone bird matches this local secret?
-              </div>
-              <p className="text-base sm:text-lg text-white font-medium leading-relaxed">
+            <div className="genesis-subpanel p-4 space-y-2">
+              <p className="text-sm sm:text-base text-white leading-relaxed genesis-body-font">
                 {current.target.nwWyomingSecret.replaceAll(
                   current.target.commonName,
                   'this Yellowstone bird'
                 )}
               </p>
               {usedHint && (
-                <p className="text-xs text-amber-300 pt-1">
-                  Hint: {current.target.quickIdMarks[0]}
+                <p className="text-xs text-yellow-300 genesis-body-font pt-1">
+                  <strong>CLUE:</strong> {current.target.quickIdMarks[0]}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {current.choices.map((choice) => {
                 const isPicked = selectedId === choice.id;
                 const isRightOption = choice.id === current.target.id;
 
-                let cardStyle = 'border-slate-800 hover:border-teal-400/60 bg-slate-950/70';
+                let cardStyle = 'border-blue-600 hover:border-yellow-300 bg-[#05081c]';
                 if (isAnswered) {
                   if (isRightOption) {
-                    cardStyle = 'border-emerald-400 ring-2 ring-emerald-400/40 bg-emerald-950/30';
+                    cardStyle = 'border-yellow-300 bg-emerald-900/50';
                   } else if (isPicked) {
-                    cardStyle = 'border-rose-400 ring-2 ring-rose-400/40 bg-rose-950/30';
+                    cardStyle = 'border-rose-400 bg-rose-950/60';
                   } else {
-                    cardStyle = 'border-slate-800/50 opacity-50 bg-slate-950/40';
+                    cardStyle = 'border-blue-950 opacity-45 bg-slate-950';
                   }
                 }
 
@@ -367,32 +336,21 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
                     key={choice.id}
                     disabled={isAnswered}
                     onClick={() => handleChoice(choice.id)}
-                    className={`group rounded-2xl overflow-hidden border text-left transition ${
+                    className={`genesis-btn border-2 text-left overflow-hidden transition ${
                       !isAnswered ? 'cursor-pointer' : 'cursor-default'
                     } ${cardStyle}`}
                   >
-                    <div className="relative h-36 w-full bg-slate-950 overflow-hidden">
+                    <div className="aspect-[4/3] w-full bg-slate-950 overflow-hidden">
                       <img
                         src={choice.image}
                         alt={choice.commonName}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                        className="w-full h-full object-cover"
                       />
                     </div>
-                    <div className="p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs sm:text-sm font-bold text-white">
-                          {choice.commonName}
-                        </div>
-                        <div className="text-[11px] text-slate-400 truncate">
-                          {choice.funFactBadge}
-                        </div>
+                    <div className="p-2.5">
+                      <div className="text-xs font-black uppercase tracking-wide text-white truncate">
+                        {choice.commonName}
                       </div>
-                      {isAnswered && isRightOption && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      )}
-                      {isAnswered && isPicked && !isRightOption && (
-                        <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                      )}
                     </div>
                   </button>
                 );
@@ -400,18 +358,18 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
             </div>
 
             {isAnswered && (
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                <div className="flex items-center gap-2 text-sm text-slate-200">
-                  <Award className="w-5 h-5 text-amber-400 shrink-0" />
-                  <span>
-                    <strong>{current.target.commonName}:</strong> {current.target.lookalikeTip}
-                  </span>
-                </div>
+              <div className="pt-3 border-t-2 border-blue-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm text-blue-100 genesis-body-font">
+                  <strong className="text-yellow-300 uppercase font-mono">
+                    {current.target.commonName}:{' '}
+                  </strong>
+                  {current.target.lookalikeTip}
+                </p>
                 <button
                   onClick={handleNext}
-                  className="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm shrink-0 transition cursor-pointer"
+                  className="genesis-btn px-5 py-2.5 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-xs font-black uppercase tracking-wider text-white shrink-0 cursor-pointer"
                 >
-                  {qIndex + 1 >= questions.length ? 'See Patrol Results →' : 'Next Sighting →'}
+                  {qIndex + 1 >= questions.length ? '► STAGE RESULTS' : '► NEXT SIGHTING'}
                 </button>
               </div>
             )}
