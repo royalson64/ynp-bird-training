@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { BIRDS } from '@/data/birds';
 import { ScenarioOption, TRAIL_SCENARIOS } from '@/data/scenarios';
+import BirdSoundButton from '@/components/BirdSoundButton';
 
 interface TrailHostGameProps {
   completedIds: string[];
@@ -105,9 +106,14 @@ export default function TrailHostGame({
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="pt-2 text-[11px] font-black uppercase tracking-wider text-yellow-300">
+            <div className="pt-2 pb-2.5 text-[11px] font-black uppercase tracking-wider text-yellow-300">
               SIGHTING: {bird.commonName}
             </div>
+            <BirdSoundButton
+              birdId={bird.id}
+              scientificName={bird.scientificName}
+              label="HEAR BIRD CALL"
+            />
           </div>
 
           <div className="md:col-span-8 p-5 flex flex-col justify-center space-y-3">

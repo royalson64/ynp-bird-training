@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BIRDS, BirdSpecies } from '@/data/birds';
 import { GuideProgress, pickWeightedBirds } from '@/lib/progress';
+import BirdSoundButton from '@/components/BirdSoundButton';
 
 interface WinterSpotterProps {
   progress: GuideProgress;
@@ -201,6 +202,13 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
                 />
               </div>
 
+              <BirdSoundButton
+                birdId={current.target.id}
+                scientificName={current.target.scientificName}
+                label={isAnswered ? 'HEAR BIRD CALL' : 'LISTEN FOR AUDIO CLUE'}
+                showCredit={isAnswered}
+              />
+
               {usedHint && (
                 <div className="genesis-subpanel border-yellow-400/70 p-3 text-xs genesis-body-font text-yellow-100">
                   <strong className="font-mono uppercase text-yellow-300">CLUE: </strong>
@@ -287,18 +295,25 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
         ) : (
           /* Reverse Lore-to-Photo Round */
           <div className="p-5 sm:p-6 space-y-5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-black uppercase tracking-[0.18em] text-yellow-300">
                 ► BONUS ROUND: MATCH THE LOCAL LORE TO THE BIRD
               </span>
-              {!isAnswered && !usedHint && (
-                <button
-                  onClick={() => setUsedHint(true)}
-                  className="genesis-btn px-2.5 py-1 bg-slate-900 border border-yellow-300 text-[11px] font-bold uppercase text-yellow-300 cursor-pointer"
-                >
-                  [HINT]
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                <BirdSoundButton
+                  birdId={current.target.id}
+                  scientificName={current.target.scientificName}
+                  compact
+                />
+                {!isAnswered && !usedHint && (
+                  <button
+                    onClick={() => setUsedHint(true)}
+                    className="genesis-btn px-2.5 py-1 bg-slate-900 border border-yellow-300 text-[11px] font-bold uppercase text-yellow-300 cursor-pointer"
+                  >
+                    [HINT]
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="genesis-subpanel p-4 space-y-2">

@@ -24,9 +24,7 @@ const BIRD_IDS = [
   'trumpeter-swan',
 ];
 
-const OUT_DIR = path.join(process.cwd(), 'public', 'birds');
-const RAW_BASE =
-  'https://raw.githubusercontent.com/royalson64/ynp-bird-training/main/public/birds';
+const RAW_BASE = 'https://raw.githubusercontent.com/royalson64/ynp-bird-training/main/public';
 
 async function exists(p) {
   try {
@@ -37,32 +35,37 @@ async function exists(p) {
   }
 }
 
-async function main() {
-  await fs.mkdir(OUT_DIR, { recursive: true });
+async function ensureAssetSet(subdir, ext) {
+  const outDir = path.join(process.cwd(), 'public', subdir);
+  await fs.mkdir(outDir, { recursive: true });
   const missing = [];
   for (const id of BIRD_IDS) {
-    const filePath = path.join(OUT_DIR, `${id}.jpg`);
+    const filePath = path.join(outDir, `${id}.${ext}`);
     if (!(await exists(filePath))) {
       missing.push(id);
     }
   }
   if (missing.length === 0) {
-    console.log('All 20 bird photographs already present in public/birds/.');
+    console.log(`All 20 ${subdir} assets already present in public/${subdir}/.`);
     return;
   }
-  console.log(`Fetching ${missing.length} bird photographs from GitHub repository...`);
+  console.log(`Fetching ${missing.length} ${subdir} assets from GitHub repository...`);
   await Promise.all(
     missing.map(async (id) => {
-      const url = `${RAW_BASE}/${id}.jpg`;
+      const url = `${RAW_BASE}/${subdir}/${id}.${ext}`;
       const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.status}`);
       }
       const buf = Buffer.from(await res.arrayBuffer());
-      await fs.writeFile(path.join(OUT_DIR, `${id}.jpg`), buf);
+      await fs.writeFile(path.join(outDir, `${id}.${ext}`), buf);
     })
   );
-  console.log('Fetched all bird photographs into public/birds/.');
+}
+
+async function main() {
+  await ensureAssetSet('birds', 'jpg');
+  await ensureAssetSet('sounds', 'mp3');
 }
 
 main().catch((err) => {

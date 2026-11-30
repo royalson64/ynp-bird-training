@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BIRDS, BirdSpecies, CORRIDORS, ParkCorridor } from '@/data/birds';
 import { BirdMasteryRecord, getBirdMasteryLevel } from '@/lib/progress';
+import BirdSoundButton from '@/components/BirdSoundButton';
 
 interface StoryDeckProps {
   birdRecords: Record<string, BirdMasteryRecord>;
@@ -185,6 +186,12 @@ export default function StoryDeck({
                   </h2>
                   <p className="text-xs italic text-blue-300">{activeBird.scientificName}</p>
                 </div>
+
+                <BirdSoundButton
+                  birdId={activeBird.id}
+                  scientificName={activeBird.scientificName}
+                  label="HEAR BIRD CALL"
+                />
               </div>
 
               <div className="genesis-subpanel px-3.5 py-2.5 flex items-center justify-between text-xs">

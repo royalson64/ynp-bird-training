@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BIRDS } from '@/data/birds';
+import BirdSoundButton from '@/components/BirdSoundButton';
 
 export function generateStaticParams() {
   return BIRDS.map((bird) => ({
@@ -140,6 +141,13 @@ export default async function OldSchoolSpeciesSlidePage({
                 <div className="pt-2 px-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-blue-300">
                   <span>PLATE #{slideNum}</span>
                   <span>{bird.funFactBadge}</span>
+                </div>
+                <div className="pt-2.5">
+                  <BirdSoundButton
+                    birdId={bird.id}
+                    scientificName={bird.scientificName}
+                    label="HEAR BIRD CALL"
+                  />
                 </div>
               </div>
 
