@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { BIRDS, BirdSpecies } from '@/data/birds';
-import BirdSoundButton from '@/components/BirdSoundButton';
 
 export const metadata = {
   title: 'Old School Slide Index | Yellowstone Birds',
@@ -51,15 +50,10 @@ function GenesisIndexSection({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-4 shrink-0">
                 <span className="hidden md:inline-block text-[11px] uppercase tracking-wider text-slate-300">
                   {bird.winterSpotOdds}
                 </span>
-                <BirdSoundButton
-                  birdId={bird.id}
-                  scientificName={bird.scientificName}
-                  compact
-                />
                 <span className="text-xs font-black uppercase tracking-widest text-yellow-300 group-hover:translate-x-0.5 transition">
                   ► VIEW
                 </span>
