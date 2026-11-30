@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-deep: #081119;
+  --bg-card: #101e2b;
+  --fg-snow: #f4f8fb;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--fg-snow);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle geothermal mist gradient background */
+.geyser-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(45, 212, 191, 0.14), transparent),
+    radial-gradient(ellipse 65% 45% at 85% 0%, rgba(245, 158, 11, 0.12), transparent),
+    linear-gradient(180deg, #081119 0%, #0b1722 60%, #081119 100%);
+}
+
+/* Hide scrollbars on horizontal corridor filter pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
