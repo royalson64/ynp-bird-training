@@ -44,7 +44,6 @@ export default function NewSchoolAppPage() {
       {/* Top HUD Header */}
       <header className="relative z-20 app-header sticky top-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-3">
-          {/* Top Bar: Menu Return + Score HUD */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Link
@@ -58,12 +57,11 @@ export default function NewSchoolAppPage() {
                   Yellowstone Birds
                 </div>
                 <div className="text-[10px] uppercase tracking-[0.18em] theme-accent font-bold">
-                  New School · Guide Trainer
+                  New School · {BIRDS.length} Winter Species
                 </div>
               </div>
             </div>
 
-            {/* Scoreboard Strip */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="genesis-subpanel px-3 py-1.5 flex items-center gap-2">
                 <span className="theme-accent font-bold uppercase text-[11px]">Rank:</span>
@@ -77,7 +75,7 @@ export default function NewSchoolAppPage() {
               </div>
               <div className="hidden sm:flex genesis-subpanel px-3 py-1.5 items-center gap-1.5">
                 <span className="text-emerald-300 font-black">
-                  {hydrated ? masteredBirdsCount : 0}/20
+                  {hydrated ? masteredBirdsCount : 0}/{BIRDS.length}
                 </span>
                 <span className="theme-secondary text-[11px] font-bold">Mastered</span>
               </div>
@@ -90,7 +88,6 @@ export default function NewSchoolAppPage() {
             </div>
           </div>
 
-          {/* 3 Clean Mode Buttons */}
           <nav className="grid grid-cols-3 gap-2">
             <button
               onClick={() => setActiveTab('deck')}
@@ -98,8 +95,10 @@ export default function NewSchoolAppPage() {
                 activeTab === 'deck' ? 'app-btn-active' : 'app-btn-idle'
               }`}
             >
-              {activeTab === 'deck' && <span className="retro-glyph text-yellow-300 mr-1.5">►</span>}
-              Cards ({hydrated ? cardsReadCount : 0}/20)
+              {activeTab === 'deck' && (
+                <span className="retro-glyph text-yellow-300 mr-1.5">►</span>
+              )}
+              Cards ({hydrated ? cardsReadCount : 0}/{BIRDS.length})
             </button>
 
             <button
@@ -120,7 +119,9 @@ export default function NewSchoolAppPage() {
                 activeTab === 'host' ? 'app-btn-active' : 'app-btn-idle'
               }`}
             >
-              {activeTab === 'host' && <span className="retro-glyph text-yellow-300 mr-1.5">►</span>}
+              {activeTab === 'host' && (
+                <span className="retro-glyph text-yellow-300 mr-1.5">►</span>
+              )}
               Trail Host ({hydrated ? progress.scenariosCompleted.length : 0}/
               {TRAIL_SCENARIOS.length})
             </button>
@@ -128,7 +129,6 @@ export default function NewSchoolAppPage() {
         </div>
       </header>
 
-      {/* Main Content Stage */}
       <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {activeTab === 'deck' && (
           <StoryDeck
@@ -150,7 +150,6 @@ export default function NewSchoolAppPage() {
         )}
       </main>
 
-      {/* Footer (extra right/bottom padding so discreet ThemeSwitcher pill never overlaps) */}
       <footer className="relative z-20 app-footer py-4 pb-14 sm:pb-4 px-4 sm:px-6 sm:pr-48 text-[11px] uppercase tracking-wider text-slate-400">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">

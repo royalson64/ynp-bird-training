@@ -66,15 +66,15 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"Those are mountain crows! Leave a cracker on your seat and they’ll pose for a great close-up photo while Old Faithful erupts."',
         feedback:
-          'Big park violation! Feeding wildlife is illegal and teaches ravens dangerous habits (which can cause habituated birds to be destroyed), and these are Common Ravens, not crows.',
+          'Big park violation! Feeding wildlife is illegal and teaches ravens dangerous habits, and true American Crows are actually rare inside winter Yellowstone—these are Common Ravens.',
       },
       {
         id: 'b',
         rating: 'master-host',
         label:
-          '"Zip that bag tight! Those are Common Ravens—smart enough to pull zippers and Velcro on parked sleds! Out in the valleys we call them ‘wolf-birds’ because they shadow wolf packs from the sky and lead us straight to wildlife sightings."',
+          '"Zip that bag tight! Those are Common Ravens—true crows are rare inside winter Yellowstone, and our ravens have learned how to pull zippers and Velcro on parked sleds! Out in the valleys we call them ‘wolf-birds’ because they shadow wolf packs from the sky."',
         feedback:
-          'Nailed it! Protects your guests’ gear and park rules immediately, then pivots into cool Yellowstone wolf-raven ecology they can watch for all afternoon.',
+          'Nailed it! Protects your guests’ gear and park rules immediately, busts the crow mix-up, and pivots into cool wolf-raven ecology.',
       },
       {
         id: 'c',
@@ -82,11 +82,11 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"Please close your bag. Those are Common Ravens, not crows, identifiable by their larger bill and wedge-shaped tail."',
         feedback:
-          'Good rule reminder and ID tip, but adding the zipper-pulling sled trick and "wolf-bird" symbiosis makes guests genuinely excited to watch ravens.',
+          'Good rule reminder and ID tip, and adding the zipper-pulling sled trick plus "wolf-bird" symbiosis makes guests genuinely excited to watch ravens.',
       },
     ],
     pocketTakeaway:
-      'Ravens open zippers/Velcro at staging areas AND act as aerial spotters over wolves and coyotes.',
+      'Ravens open zippers/Velcro at staging areas AND act as aerial spotters over wolves (while American Crows are rare in winter!).',
   },
   {
     id: 'firehole-submarine',
@@ -118,7 +118,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"No, that is an American Dipper. It eats aquatic insect larvae in fast-moving streams throughout the Rocky Mountains."',
         feedback:
-          'Accurate, but sharing HOW it pulls off diving at -30°F (nasal flaps, white-blinking third eyelids, extra blood hemoglobin) turns a 3-second sighting into a highlight of the trip.',
+          'Accurate, but sharing HOW it pulls off diving at -30°F (nasal flaps, white-blinking third eyelids, extra blood hemoglobin) turns a 3-second sighting into a trip highlight.',
       },
     ],
     pocketTakeaway:
@@ -144,7 +144,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         id: 'b',
         rating: 'master-host',
         label:
-          '"Use our Moon vs. Coin guide shortcut! Barrow’s Goldeneye has a white CRESCENT MOON on a royal-purple head, while Common Goldeneye has a round white COIN on a green head—and on the Firehole you can often spot both side by side!"',
+          '"Use our Moon vs. Coin guide shortcut! Barrow’s Goldeneye has a white CRESCENT MOON on a royal-purple head, while Common Goldeneye has a round white COIN on a green head—and on the Firehole both Common species swim side by side!"',
         feedback:
           'Boom—"Crescent Moon + Purple vs. Round Coin + Green" sticks in every guest’s head for life!',
       },
@@ -154,47 +154,47 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"Only Barrow’s Goldeneyes stay in Yellowstone during winter; Common Goldeneyes all migrate to the Gulf Coast until May."',
         feedback:
-          'Watch out—both goldeneye species winter right alongside each other on Yellowstone’s thermal rivers, which is why the Moon vs. Coin trick is so useful!',
+          'Watch out—both Barrow’s and Common Goldeneyes are Common winter residents right alongside each other on Yellowstone’s thermal rivers!',
       },
     ],
     pocketTakeaway:
       'Barrow’s Goldeneye = White Crescent Moon + Purple sheen; Common Goldeneye = Round White Coin + Green sheen.',
   },
   {
-    id: 'canyon-pinnacle-nest',
-    birdId: 'osprey',
-    tourStop: 'Lookout Point · Grand Canyon of the Yellowstone',
-    weatherMood: '5°F · Sparkling rime ice on yellow canyon walls',
+    id: 'firehole-kingfisher-rattle',
+    birdId: 'belted-kingfisher',
+    tourStop: 'Midway Geyser Basin River Bridge',
+    weatherMood: '-6°F · Clear trout riffles steaming between snowbanks',
     guestPrompt:
-      'Pointing down at a razor-sharp yellow rock spire topped with a massive snow-covered pile of sticks, a guest asks: "Whoa, is an eagle sleeping under the snow in that giant canyon nest right now?"',
+      'A loud dry mechanical rattle echoes down the river as a shaggy blue-crested bird hovers mid-air and plunges into the water: "Whoa, is that a Blue Jay diving for fish?!"',
     options: [
       {
         id: 'a',
         rating: 'master-host',
         label:
-          '"That’s actually a multi-generation Osprey penthouse! Right now the owners are fishing down in Mexico or South America—and every April the exact same pair flies thousands of miles back to remodel that spire nest and dive for cutthroat trout."',
+          '"That’s a Belted Kingfisher! Most northern rivers freeze solid and force them south, but Yellowstone’s warm geyser runoff lets them spear trout all winter—and fun twist: check its belly for a rusty belt, because females are actually more colorful than males!"',
         feedback:
-          'Fantastic answer! Even though Ospreys aren’t here in January, their dramatic canyon spire nests are right in front of every winter tour.',
+          'Fantastic answer! Connects Yellowstone’s geothermal water to why it’s here in January and drops a memorable reverse-coloration hook.',
       },
       {
         id: 'b',
         rating: 'common-myth',
         label:
-          '"Yep, Bald Eagles burrow down inside those stick nests to hibernate through the coldest January weeks."',
+          '"Yep, Yellowstone’s Steller’s Jays learned to dive for trout in winter when pine cones run low."',
         feedback:
-          'No bird hibernates under snow in stick nests (and Bald Eagles typically nest in big trees here, while Ospreys love open rock pinnacles—and migrate south for winter!).',
+          'Steller’s Jays stay strictly dry in the pines! That hovering, rattling plunge-diver with a big spear bill is a Belted Kingfisher.',
       },
       {
         id: 'c',
         rating: 'close-but-dry',
         label:
-          '"No, that nest belongs to an Osprey, which is migratory and only present from April through September."',
+          '"No, that is a Belted Kingfisher, Megaceryle alcyon, a piscivorous bird found near unfrozen water."',
         feedback:
-          'Correct, just needs the vivid storytelling—centuries-old rhyolite spires, 400-pound remodeled stick penthouses, and flying back from Latin America every spring!',
+          'Correct ID, just bring out the thermal-river winter secret and the female’s extra rusty belt!',
       },
     ],
     pocketTakeaway:
-      'Canyon spire stick nests = Osprey eyries! Empty in winter while Ospreys fish in Latin America; reused every April.',
+      'Belted Kingfisher = hovers & spears fish in ice-free thermal streams; females wear an extra rusty belly band.',
   },
   {
     id: 'hayden-hovering-hawk',
@@ -208,9 +208,9 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         id: 'a',
         rating: 'common-myth',
         label:
-          '"That’s a Red-tailed Hawk—geyser steam heats the whole valley floor enough to keep reptiles and frogs active for them."',
+          '"Geyser steam heats the whole valley floor enough to keep snakes and frogs active on the snow."',
         feedback:
-          'Nope! Reptiles aren’t out on Hayden snowdrifts, and Red-tailed Hawks mostly leave Yellowstone’s deep-snow interior in winter.',
+          'Definitely no reptiles out on Hayden snowdrifts! That hawk is hunting subnivean voles.',
       },
       {
         id: 'b',
@@ -218,7 +218,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"Ready for a laugh? That’s a Rough-legged Hawk from the High Arctic tundra—for that bird, coming down to Yellowstone in January IS flying south to Cancun! Look through binoculars and you’ll see feathers all the way to its toes like furry snow boots."',
         feedback:
-          'Guests LOVE the "Yellowstone is Cancun for an Arctic hawk" line—and pointing out the wind-hovering ("kiting") plus feathered snow-boot legs makes them feel like pro naturalists.',
+          'Guests LOVE the "Yellowstone is Cancun for an Arctic hawk" line—plus wind-hovering ("kiting") and feathered snow-boot legs!',
       },
       {
         id: 'c',
@@ -226,7 +226,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"That is a Rough-legged Hawk, an Arctic-breeding Buteo that winters in open valleys and hovers while hunting rodents."',
         feedback:
-          'Solid biology, but framing NW Wyoming as its "warm southern vacation" plus the furry snow-boot legs gets smiles under every helmet.',
+          'Solid biology, and framing NW Wyoming as its "warm southern vacation" gets smiles under every helmet.',
       },
     ],
     pocketTakeaway:
@@ -244,9 +244,9 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         id: 'a',
         rating: 'master-host',
         label:
-          '"Explorer William Clark made that exact guess in 1805—he thought it was a woodpecker too! It’s a Clark’s Nutcracker: every fall one bird buries up to 98,000 pine seeds and remembers thousands of exact spots under deep snow. Unfound seeds grow the forests that feed our grizzlies!"',
+          '"Explorer William Clark made that exact guess in 1805—he thought it was a woodpecker too! It’s a Clark’s Nutcracker: every fall one bird buries up to 98,000 pine seeds and remembers thousands of exact spots under deep snow, planting the forests that feed our grizzlies!"',
         feedback:
-          'Incredible connection! You validate the guest’s observation using Lewis & Clark history, drop a jaw-dropping memory stat, and tie a 12-inch bird directly to grizzly bears.',
+          'Incredible connection! Validates the guest’s observation using Lewis & Clark history, drops a jaw-dropping memory stat, and ties a 12-inch bird directly to grizzly bears.',
       },
       {
         id: 'b',
@@ -254,7 +254,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"That’s a Northern Mockingbird eating pine needles until insects hatch in June."',
         feedback:
-          'Mockingbirds don’t winter on high Yellowstone passes (or eat pine needles!)—black-and-white wings + dagger bill on a gray mountain bird = Clark’s Nutcracker.',
+          'Mockingbirds don’t winter on high Yellowstone passes—black-and-white wings + dagger bill on a gray mountain bird = Clark’s Nutcracker.',
       },
       {
         id: 'c',
@@ -262,7 +262,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"No, it’s a Clark’s Nutcracker, a member of the corvid family that eats cached whitebark pine seeds."',
         feedback:
-          'True, but don’t leave out William Clark’s exact same woodpecker mix-up and the 98,000-seed memory feat!',
+          'True, just include William Clark’s exact same woodpecker mix-up and the 98,000-seed memory feat!',
       },
     ],
     pocketTakeaway:
@@ -290,7 +290,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"Keep quiet and watch closely! That’s a Great Gray Owl—North America’s tallest owl. Its round face acts like a radar dish that hears a vole squeaking TWO FEET under solid snow, and it can punch talons-first straight through icy crust strong enough for us to stand on!"',
         feedback:
-          'Unforgettable moment! Quiet etiquette + 3D acoustic snow-plunging creates a memory guests will talk about for ten years.',
+          'Unforgettable moment! Quiet etiquette + 3D acoustic snow-plunging creates a memory guests talk about for years.',
       },
       {
         id: 'c',
@@ -326,7 +326,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"They skip nesting most years and only lay eggs near hot springs where ground steam incubates the nest for them."',
         feedback:
-          'Fun imagination, totally made up! Canada Jays insulate thick twig-and-lichen nests with cocoons, feathers, and fur high in conifers away from steam vents.',
+          'Fun imagination, totally made up! Canada Jays insulate thick twig-and-lichen nests with feathers and fur high in conifers away from steam vents.',
       },
       {
         id: 'c',
@@ -334,7 +334,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"That is a Canada Jay. It caches perishable food items in bark crevices and nests earlier than most passerines."',
         feedback:
-          'True, but saying "sits on eggs in February at twenty below using bark-glued food pantries" hits 10x harder!',
+          'True, and saying "sits on eggs in February at twenty below using bark-glued food pantries" hits 10x harder!',
       },
     ],
     pocketTakeaway:
@@ -360,7 +360,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         id: 'b',
         rating: 'master-host',
         label:
-          '"That’s no love song—it’s a ‘keep out of my pantry’ warning! Both male and female Townsend’s Solitaires sing all winter at Mammoth to guard a personal stash of ~50,000 juniper berries that keeps them alive until spring."',
+          '"That’s no love song—it’s a ‘keep out of my pantry’ warning! Both male and female Townsend’s Solitaires sing all winter at Mammoth to guard a personal stash of ~50,000 juniper berries against roving flocks of Bohemian Waxwings!"',
         feedback:
           'Brilliant! Turns an unexpected sound at Mammoth into a vivid story of winter berry turf wars.',
       },
@@ -370,7 +370,7 @@ export const TRAIL_SCENARIOS: TrailScenario[] = [
         label:
           '"That’s a Townsend’s Solitaire vocalizing to defend its winter feeding territory of Rocky Mountain juniper cones."',
         feedback:
-          'Accurate, and adding "both males and females sing to guard 50,000 berries" makes it unforgettable!',
+          'Accurate, and adding "both males and females sing to guard 50,000 berries from Waxwing raiders" makes it unforgettable!',
       },
     ],
     pocketTakeaway:

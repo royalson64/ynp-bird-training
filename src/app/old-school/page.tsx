@@ -1,12 +1,8 @@
-import React from 'react';
-import Link from 'next/link';
-import { BIRDS, BirdSpecies } from '@/data/birds';
+'use client';
 
-export const metadata = {
-  title: 'Old School Slide Index | Yellowstone Birds',
-  description:
-    'Static 20-slide species compendium and index for Yellowstone National Park snowmobile tour guides.',
-};
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
 
 function SlideIndexSection({
   title,
@@ -17,6 +13,8 @@ function SlideIndexSection({
   subtitle: string;
   items: { bird: BirdSpecies; slideNumber: number }[];
 }) {
+  if (items.length === 0) return null;
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
@@ -40,6 +38,7 @@ function SlideIndexSection({
                 <img
                   src={bird.image}
                   alt={bird.commonName}
+                  loading="lazy"
                   className="w-12 h-9 object-cover app-frame shrink-0 bg-slate-950"
                 />
                 <div className="min-w-0">
@@ -67,17 +66,25 @@ function SlideIndexSection({
 }
 
 export default function OldSchoolIndexPage() {
+  const [groupFilter, setGroupFilter] = useState<'ALL' | AbundanceGroup>('ALL');
+
   const numberedBirds = BIRDS.map((bird, index) => ({
     bird,
     slideNumber: index + 1,
   }));
 
-  const winterCore = numberedBirds.filter(
-    ({ bird }) => bird.seasonCategory !== 'warm-season-icon'
-  );
-  const warmSeasonIcons = numberedBirds.filter(
-    ({ bird }) => bird.seasonCategory === 'warm-season-icon'
-  );
+  const commonItems = numberedBirds.filter(({ bird }) => bird.abundance === 'common');
+  const lessCommonItems = numberedBirds.filter(({ bird }) => bird.abundance === 'less-common');
+  const rareItems = numberedBirds.filter(({ bird }) => bird.abundance === 'rare');
+
+  const firstVisible =
+    groupFilter === 'common'
+      ? commonItems[0]
+      : groupFilter === 'less-common'
+      ? lessCommonItems[0]
+      : groupFilter === 'rare'
+      ? rareItems[0]
+      : numberedBirds[0];
 
   return (
     <div className="relative min-h-screen genesis-screen text-white flex flex-col overflow-x-hidden">
@@ -95,7 +102,7 @@ export default function OldSchoolIndexPage() {
           </Link>
 
           <span className="text-xs font-black uppercase tracking-[0.18em] theme-accent">
-            Old School · Slide Library
+            Old School · {BIRDS.length}-Slide Winter Library
           </span>
 
           <Link
@@ -109,43 +116,92 @@ export default function OldSchoolIndexPage() {
 
       {/* Main Content */}
       <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-        <div className="genesis-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        {/* Top Banner + Common / Less Common / Rare Group Picker */}
+        <div className="genesis-panel p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="text-[11px] uppercase tracking-[0.2em] theme-accent font-bold">
-              Static Study Archive · 20 Species
+              Yellowstone Winter Bird Checklist · {BIRDS.length} Species
             </div>
             <h1 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wider genesis-chrome-title">
               Species Slide Index
             </h1>
             <p className="text-xs sm:text-sm theme-secondary genesis-body-font max-w-xl">
-              Step through all 20 static reference slides in order, or pick any Yellowstone bird
-              from the directory below.
+              Filter by winter abundance group or step sequentially through all {BIRDS.length}{' '}
+              static reference slides.
             </p>
           </div>
 
-          <Link
-            href={`/old-school/${BIRDS[0].id}`}
-            className="genesis-btn app-btn-active px-5 py-3.5 font-black text-xs sm:text-sm uppercase tracking-[0.14em] text-center shrink-0 transition"
-          >
-            <span className="retro-glyph">► </span>Start Slide #01
-          </Link>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
+            <label className="space-y-1">
+              <span className="block text-[10px] font-black uppercase tracking-[0.18em] theme-accent">
+                Abundance Group
+              </span>
+              <select
+                value={groupFilter}
+                onChange={(e) => setGroupFilter(e.target.value as 'ALL' | AbundanceGroup)}
+                className="genesis-select w-full sm:w-52 px-3 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                <option value="ALL">All Groups ({BIRDS.length})</option>
+                {ABUNDANCE_GROUPS.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.label} ({g.count})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {firstVisible && (
+              <Link
+                href={`/old-school/${firstVisible.bird.id}`}
+                className="genesis-btn app-btn-active px-5 py-2.5 font-black text-xs uppercase tracking-[0.14em] text-center transition"
+              >
+                <span className="retro-glyph">► </span>Start Slide #
+                {String(firstVisible.slideNumber).padStart(2, '0')}
+              </Link>
+            )}
+          </div>
         </div>
 
-        <SlideIndexSection
-          title="01. Winter Sled Season Birds"
-          subtitle="Slides #01 – #15"
-          items={winterCore}
-        />
+        {(groupFilter === 'ALL' || groupFilter === 'common') && (
+          <SlideIndexSection
+            title="Common"
+            subtitle={`Slides #01 – #${String(commonItems.length).padStart(2, '0')} · ${
+              commonItems.length
+            } Species`}
+            items={commonItems}
+          />
+        )}
 
-        <SlideIndexSection
-          title="02. Warm-Season Park Icons"
-          subtitle="Slides #16 – #20"
-          items={warmSeasonIcons}
-        />
+        {(groupFilter === 'ALL' || groupFilter === 'less-common') && (
+          <SlideIndexSection
+            title="Less Common"
+            subtitle={`Slides #${String(lessCommonItems[0]?.slideNumber ?? 28).padStart(
+              2,
+              '0'
+            )} – #${String(
+              lessCommonItems[lessCommonItems.length - 1]?.slideNumber ?? 65
+            ).padStart(2, '0')} · ${lessCommonItems.length} Species`}
+            items={lessCommonItems}
+          />
+        )}
+
+        {(groupFilter === 'ALL' || groupFilter === 'rare') && (
+          <SlideIndexSection
+            title="Rare"
+            subtitle={`Slides #${String(rareItems[0]?.slideNumber ?? 66).padStart(
+              2,
+              '0'
+            )} – #${String(rareItems[rareItems.length - 1]?.slideNumber ?? 85).padStart(
+              2,
+              '0'
+            )} · ${rareItems.length} Species`}
+            items={rareItems}
+          />
+        )}
       </main>
 
       <footer className="relative z-20 app-footer py-4 pb-14 sm:pb-4 px-4 text-center text-[11px] uppercase tracking-[0.18em] text-slate-400">
-        Old School Static Compendium · 20 Slides
+        Yellowstone Winter Bird Slide Compendium · {BIRDS.length} Species
       </footer>
     </div>
   );

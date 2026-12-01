@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { BIRDS, BirdSpecies } from '@/data/birds';
+import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
 import { GuideProgress, pickWeightedBirds } from '@/lib/progress';
 import BirdSoundButton from '@/components/BirdSoundButton';
 
@@ -29,15 +29,21 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-function buildRoundQuestions(progress: GuideProgress): SpotterRoundQuestion[] {
-  const targets = pickWeightedBirds(progress, ROUND_LENGTH, true);
+function buildRoundQuestions(
+  progress: GuideProgress,
+  poolFilter: AbundanceGroup | 'ALL'
+): SpotterRoundQuestion[] {
+  const targets = pickWeightedBirds(progress, ROUND_LENGTH, poolFilter);
+  const poolBirds =
+    poolFilter === 'ALL' ? BIRDS : BIRDS.filter((b) => b.abundance === poolFilter);
+
   return targets.map((target, idx) => {
-    const otherBirds = BIRDS.filter((b) => b.id !== target.id);
-    const sameCorridor = otherBirds.filter((b) =>
+    const otherInPool = poolBirds.filter((b) => b.id !== target.id);
+    const sameCorridor = otherInPool.filter((b) =>
       b.corridors.some((c) => target.corridors.includes(c))
     );
     const distractorPool =
-      sameCorridor.length >= 4 ? shuffleArray(sameCorridor) : shuffleArray(otherBirds);
+      sameCorridor.length >= 4 ? shuffleArray(sameCorridor) : shuffleArray(otherInPool);
     const distractors = distractorPool.slice(0, 3);
     const type: QuestionType = idx % 3 === 2 ? 'lore-to-photo' : 'photo-to-name';
     return {
@@ -49,6 +55,7 @@ function buildRoundQuestions(progress: GuideProgress): SpotterRoundQuestion[] {
 }
 
 export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps) {
+  const [poolFilter, setPoolFilter] = useState<AbundanceGroup | 'ALL'>('common');
   const [questions, setQuestions] = useState<SpotterRoundQuestion[]>([]);
   const [qIndex, setQIndex] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,21 +65,29 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
   const [roundXp, setRoundXp] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const startNewRound = useCallback(() => {
-    setQuestions(buildRoundQuestions(progress));
-    setQIndex(0);
-    setSelectedId(null);
-    setUsedHint(false);
-    setRoundScore(0);
-    setRoundXp(0);
-    setFinished(false);
-  }, [progress]);
+  const startNewRound = useCallback(
+    (nextFilter: AbundanceGroup | 'ALL' = poolFilter) => {
+      setQuestions(buildRoundQuestions(progress, nextFilter));
+      setQIndex(0);
+      setSelectedId(null);
+      setUsedHint(false);
+      setRoundScore(0);
+      setRoundXp(0);
+      setFinished(false);
+    },
+    [progress, poolFilter]
+  );
 
   useEffect(() => {
     if (questions.length === 0) {
-      setQuestions(buildRoundQuestions(progress));
+      setQuestions(buildRoundQuestions(progress, poolFilter));
     }
-  }, [questions.length, progress]);
+  }, [questions.length, progress, poolFilter]);
+
+  const handlePoolChange = (next: AbundanceGroup | 'ALL') => {
+    setPoolFilter(next);
+    startNewRound(next);
+  };
 
   const current = questions[qIndex];
 
@@ -121,7 +136,7 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
         </h2>
         <p className="text-sm theme-secondary genesis-body-font">
           {pct >= 85
-            ? 'Sharp eyes! You are ready to spot wildlife through thick river steam.'
+            ? 'Sharp eyes! Ready for the next abundance tier?'
             : 'Missed birds automatically appear more often in your next patrol.'}
         </p>
 
@@ -140,12 +155,28 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
           </div>
         </div>
 
-        <button
-          onClick={startNewRound}
-          className="genesis-btn app-btn-active px-6 py-3 text-sm font-black uppercase tracking-[0.14em] cursor-pointer"
-        >
-          <span className="retro-glyph">► </span>Play Next 8-Bird Stage
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <select
+            aria-label="Quiz abundance group"
+            value={poolFilter}
+            onChange={(e) => handlePoolChange(e.target.value as AbundanceGroup | 'ALL')}
+            className="genesis-select px-3 py-3 text-xs font-bold uppercase tracking-wider cursor-pointer"
+          >
+            {ABUNDANCE_GROUPS.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.label} ({g.count})
+              </option>
+            ))}
+            <option value="ALL">All Winter Birds ({BIRDS.length})</option>
+          </select>
+
+          <button
+            onClick={() => startNewRound(poolFilter)}
+            className="genesis-btn app-btn-active px-6 py-3 text-sm font-black uppercase tracking-[0.14em] cursor-pointer"
+          >
+            <span className="retro-glyph">► </span>Play Next 8-Bird Stage
+          </button>
+        </div>
       </div>
     );
   }
@@ -155,14 +186,31 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
 
   return (
     <div className="space-y-5">
-      {/* Stage Status Strip */}
+      {/* Stage Status & Abundance Pool Picker Strip */}
       <div className="genesis-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="font-black uppercase tracking-[0.16em] theme-accent">
-          Sighting {String(qIndex + 1).padStart(2, '0')} /{' '}
-          {String(questions.length).padStart(2, '0')}
-          <span className="hidden sm:inline theme-secondary ml-3 font-normal">
-            {current.type === 'photo-to-name' ? '· Visual ID' : '· Lore Match'}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-black uppercase tracking-[0.16em] theme-accent">
+            Sighting {String(qIndex + 1).padStart(2, '0')} /{' '}
+            {String(questions.length).padStart(2, '0')}
           </span>
+
+          <label className="inline-flex items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider theme-secondary">
+              Pool:
+            </span>
+            <select
+              value={poolFilter}
+              onChange={(e) => handlePoolChange(e.target.value as AbundanceGroup | 'ALL')}
+              className="genesis-select px-2.5 py-1 text-xs font-bold uppercase tracking-wider cursor-pointer"
+            >
+              {ABUNDANCE_GROUPS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label} ({g.count})
+                </option>
+              ))}
+              <option value="ALL">All Winter ({BIRDS.length})</option>
+            </select>
+          </label>
         </div>
 
         <div className="flex items-center gap-3 font-black uppercase">
@@ -224,14 +272,11 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
                   let btnStyle = 'app-btn-idle';
                   if (isAnswered) {
                     if (isRightOption) {
-                      btnStyle =
-                        'bg-emerald-800/80 border border-emerald-400 text-white';
+                      btnStyle = 'bg-emerald-800/80 border border-emerald-400 text-white';
                     } else if (isPicked) {
-                      btnStyle =
-                        'bg-rose-900/80 border border-rose-400 text-rose-100';
+                      btnStyle = 'bg-rose-900/80 border border-rose-400 text-rose-100';
                     } else {
-                      btnStyle =
-                        'bg-black/30 border border-white/5 text-slate-500 opacity-60';
+                      btnStyle = 'bg-black/30 border border-white/5 text-slate-500 opacity-60';
                     }
                   }
 
@@ -313,7 +358,7 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
             <div className="genesis-subpanel p-4 space-y-2">
               <p className="text-sm sm:text-base text-white leading-relaxed genesis-body-font">
                 {current.target.nwWyomingSecret.replaceAll(
-                  current.target.commonName,
+                  current.target.commonName.replace(/\s*\([^)]*\)/g, ''),
                   'this Yellowstone bird'
                 )}
               </p>

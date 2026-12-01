@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { BIRDS, BirdSpecies } from '@/data/birds';
+import { AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
 
 export interface BirdMasteryRecord {
   correct: number;
@@ -39,10 +39,10 @@ export interface GuideRank {
 
 const RANKS: { title: string; minXp: number; tagline: string }[] = [
   { title: 'Rookie Trail Guide', minXp: 0, tagline: 'Warming up the sleds at West Entrance' },
-  { title: 'Madison River Scout', minXp: 200, tagline: 'Spotting swans & dippers through river steam' },
-  { title: 'Thermal Basin Naturalist', minXp: 500, tagline: 'Turning geyser stops into wildlife stories' },
-  { title: 'Hayden Valley Tracker', minXp: 950, tagline: 'Reading ravens, eagles & snow-plunging owls' },
-  { title: 'Master Yellowstone Host', minXp: 1500, tagline: 'Legendary winter storyteller across every corridor' },
+  { title: 'Madison River Scout', minXp: 250, tagline: 'Spotting swans & dippers through river steam' },
+  { title: 'Thermal Basin Naturalist', minXp: 650, tagline: 'Turning geyser stops into wildlife stories' },
+  { title: 'Hayden Valley Tracker', minXp: 1300, tagline: 'Reading ravens, eagles & snow-plunging owls' },
+  { title: 'Master Yellowstone Host', minXp: 2200, tagline: 'Legendary winter naturalist across all 85 species' },
 ];
 
 export function getGuideRank(xp: number): GuideRank {
@@ -71,9 +71,18 @@ export function getBirdMasteryLevel(rec?: BirdMasteryRecord): 0 | 1 | 2 | 3 {
   return 0;
 }
 
-/** Spaced-repetition weight: prioritizes unseen and recently missed winter species */
-export function pickWeightedBirds(progress: GuideProgress, count: number, winterFirst = false): BirdSpecies[] {
-  const weighted = BIRDS.map((bird) => {
+/** Spaced-repetition weight within the chosen abundance pool */
+export function pickWeightedBirds(
+  progress: GuideProgress,
+  count: number,
+  abundanceFilter: AbundanceGroup | 'ALL' = 'common'
+): BirdSpecies[] {
+  const sourceBirds =
+    abundanceFilter === 'ALL'
+      ? BIRDS
+      : BIRDS.filter((b) => b.abundance === abundanceFilter);
+
+  const weighted = sourceBirds.map((bird) => {
     const rec = progress.birds[bird.id];
     const level = getBirdMasteryLevel(rec);
     let weight = 10;
@@ -81,8 +90,6 @@ export function pickWeightedBirds(progress: GuideProgress, count: number, winter
     if (level === 1) weight += 5;
     if (level === 2) weight += 2;
     if (rec && rec.missed > rec.correct) weight += 10;
-    if (winterFirst && bird.seasonCategory !== 'warm-season-icon') weight += 4;
-    // Slight jitter so rounds stay fresh
     weight *= 0.75 + Math.random() * 0.5;
     return { bird, weight };
   });

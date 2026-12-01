@@ -1,29 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import audioCreditsData from '@/data/audio-credits.json';
 
-const AUDIO_CREDITS: Record<string, string> = {
-  'trumpeter-swan': 'Xeno-Canto XC413784',
-  'american-dipper': 'Rachel Hudson · Xeno-Canto XC1090380',
-  'common-raven': 'NPS Yellowstone Sound Library',
-  'barrows-goldeneye': 'Stanislas Wroza · Xeno-Canto XC488132',
-  'bald-eagle': 'NPS Yellowstone Sound Library',
-  'clarks-nutcracker': 'NPS Yellowstone Sound Library',
-  'canada-jay': 'Greg Irving · Xeno-Canto XC1071848',
-  'black-billed-magpie': 'NPS Yellowstone Sound Library',
-  'great-gray-owl': 'iNaturalist Research Grade',
-  'rough-legged-hawk': 'Stanislas Wroza · Xeno-Canto XC1167685',
-  'golden-eagle': 'British Library Wildlife Archive',
-  'mountain-chickadee': 'Scott Olmstead · Xeno-Canto XC1187243',
-  'townsends-solitaire': 'Xeno-Canto XC123505',
-  bufflehead: 'iNaturalist Research Grade',
-  'pine-grosbeak': 'Lars Edenius · Xeno-Canto XC1074059',
-  osprey: 'British Library Wildlife Archive',
-  'sandhill-crane': 'NPS Yellowstone Sound Library',
-  'american-white-pelican': 'Andrew Spencer · Xeno-Canto',
-  'harlequin-duck': 'Stein Ø. Nilsen · Xeno-Canto XC651974',
-  'peregrine-falcon': 'R. & J. Souriou · Xeno-Canto XC1083277',
-};
+const AUDIO_CREDITS: Record<string, string> = audioCreditsData;
 
 let activeAudio: HTMLAudioElement | null = null;
 let activeStopCallback: (() => void) | null = null;

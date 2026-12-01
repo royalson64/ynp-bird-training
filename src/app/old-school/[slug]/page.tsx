@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BIRDS } from '@/data/birds';
 import BirdSoundButton from '@/components/BirdSoundButton';
+import SlideJumpPicker from '@/components/SlideJumpPicker';
 
 export function generateStaticParams() {
   return BIRDS.map((bird) => ({
@@ -44,6 +45,12 @@ export default async function OldSchoolSpeciesSlidePage({
   const totalNum = String(BIRDS.length).padStart(2, '0');
   const prevBird = index > 0 ? BIRDS[index - 1] : null;
   const nextBird = index < BIRDS.length - 1 ? BIRDS[index + 1] : null;
+  const groupLabel =
+    bird.abundance === 'common'
+      ? 'Common'
+      : bird.abundance === 'less-common'
+      ? 'Less Common'
+      : 'Rare';
 
   return (
     <div className="relative min-h-screen genesis-screen text-white flex flex-col overflow-x-hidden">
@@ -69,7 +76,7 @@ export default async function OldSchoolSpeciesSlidePage({
           </div>
 
           <div className="font-black uppercase tracking-[0.18em] theme-highlight">
-            Slide {slideNum} / {totalNum}
+            Slide {slideNum} / {totalNum} · {groupLabel}
           </div>
 
           <div className="flex items-center gap-2">
@@ -111,7 +118,7 @@ export default async function OldSchoolSpeciesSlidePage({
           <div className="app-panel-header px-5 sm:px-7 py-4 flex flex-wrap items-baseline justify-between gap-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.18em] theme-accent">
-                File #{slideNum} · “{bird.nickname}”
+                Slide #{slideNum} · “{bird.nickname}”
               </div>
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white mt-0.5">
                 {bird.commonName}{' '}
@@ -121,7 +128,7 @@ export default async function OldSchoolSpeciesSlidePage({
               </h1>
             </div>
             <span className="genesis-subpanel px-3 py-1 text-[11px] font-bold uppercase tracking-wider theme-highlight">
-              {bird.seasonBadge}
+              {groupLabel} · {bird.seasonBadge}
             </span>
           </div>
 
@@ -159,9 +166,9 @@ export default async function OldSchoolSpeciesSlidePage({
                 </div>
                 <div className="p-3 space-y-1">
                   <div className="text-[10px] uppercase tracking-widest theme-accent">
-                    Winter Sled Odds
+                    Winter Group
                   </div>
-                  <div className="theme-highlight font-bold uppercase">{bird.winterSpotOdds}</div>
+                  <div className="theme-highlight font-bold uppercase">{groupLabel}</div>
                 </div>
                 <div className="p-3 space-y-1">
                   <div className="text-[10px] uppercase tracking-widest theme-accent">Call</div>
@@ -256,31 +263,18 @@ export default async function OldSchoolSpeciesSlidePage({
           </div>
         </article>
 
-        {/* Compact Numbered Slide Selector */}
-        <div className="genesis-panel p-4 space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-widest theme-secondary font-bold">
-            <span>Select Slide Number</span>
-            <Link href="/new-school" className="theme-highlight hover:underline">
-              Switch to New School Quiz →
-            </Link>
+        {/* Grouped Dropdown Slide Selector (Cleanly Handles All 85 Slides) */}
+        <div className="genesis-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <span className="text-[11px] uppercase tracking-widest theme-secondary font-bold">
+              Jump to Slide:
+            </span>
+            <SlideJumpPicker currentSlug={bird.id} />
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {BIRDS.map((b, i) => {
-              const active = i === index;
-              return (
-                <Link
-                  key={b.id}
-                  href={`/old-school/${b.id}`}
-                  title={b.commonName}
-                  className={`genesis-btn w-9 h-8 flex items-center justify-center text-xs font-black transition ${
-                    active ? 'app-btn-active' : 'app-btn-idle'
-                  }`}
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </Link>
-              );
-            })}
-          </div>
+
+          <Link href="/new-school" className="text-xs font-bold uppercase theme-highlight hover:underline">
+            Switch to New School Quiz →
+          </Link>
         </div>
       </main>
     </div>

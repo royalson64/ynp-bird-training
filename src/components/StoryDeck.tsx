@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { BIRDS, BirdSpecies, CORRIDORS, ParkCorridor } from '@/data/birds';
+import {
+  ABUNDANCE_GROUPS,
+  AbundanceGroup,
+  BIRDS,
+  BirdSpecies,
+  CORRIDORS,
+  ParkCorridor,
+} from '@/data/birds';
 import { BirdMasteryRecord, getBirdMasteryLevel } from '@/lib/progress';
 import BirdSoundButton from '@/components/BirdSoundButton';
 
@@ -18,29 +25,26 @@ export default function StoryDeck({
   onMarkRead,
   onJumpToSpotter,
 }: StoryDeckProps) {
-  const [seasonFilter, setSeasonFilter] = useState<'WINTER' | 'ALL' | 'SUMMER_LORE'>('WINTER');
+  const [abundanceFilter, setAbundanceFilter] = useState<AbundanceGroup | 'ALL'>('common');
   const [selectedCorridor, setSelectedCorridor] = useState<ParkCorridor | 'ALL'>('ALL');
   const [activeIndex, setActiveIndex] = useState(0);
   const [subTab, setSubTab] = useState<CardSubTab>('story');
 
   const filteredBirds = useMemo(() => {
     return BIRDS.filter((b) => {
+      if (abundanceFilter !== 'ALL' && b.abundance !== abundanceFilter) {
+        return false;
+      }
       if (selectedCorridor !== 'ALL' && !b.corridors.includes(selectedCorridor)) {
-        return false;
-      }
-      if (seasonFilter === 'WINTER' && b.seasonCategory === 'warm-season-icon') {
-        return false;
-      }
-      if (seasonFilter === 'SUMMER_LORE' && b.seasonCategory !== 'warm-season-icon') {
         return false;
       }
       return true;
     });
-  }, [selectedCorridor, seasonFilter]);
+  }, [selectedCorridor, abundanceFilter]);
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [selectedCorridor, seasonFilter]);
+  }, [selectedCorridor, abundanceFilter]);
 
   const activeBird: BirdSpecies | undefined = filteredBirds[activeIndex] ?? filteredBirds[0];
 
@@ -63,24 +67,31 @@ export default function StoryDeck({
     return '★'.repeat(level) + '☆'.repeat(3 - level);
   };
 
+  const getGroupLabel = (g: AbundanceGroup) => {
+    if (g === 'common') return 'Common';
+    if (g === 'less-common') return 'Less Common';
+    return 'Rare';
+  };
+
   return (
     <div className="space-y-5">
-      {/* Compact Dropdown Filter Bar */}
+      {/* Compact Dropdown Filter Bar: Common / Less Common / Rare + Route + Species */}
       <div className="genesis-panel p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="block space-y-1">
           <span className="block text-[10px] font-black uppercase tracking-[0.18em] theme-accent">
-            Bird Set
+            Winter Abundance
           </span>
           <select
-            value={seasonFilter}
-            onChange={(e) =>
-              setSeasonFilter(e.target.value as 'WINTER' | 'ALL' | 'SUMMER_LORE')
-            }
+            value={abundanceFilter}
+            onChange={(e) => setAbundanceFilter(e.target.value as AbundanceGroup | 'ALL')}
             className="genesis-select w-full px-3 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
           >
-            <option value="WINTER">Winter Sled Core (15)</option>
-            <option value="ALL">All Park Birds (20)</option>
-            <option value="SUMMER_LORE">Summer Icons Guests Ask About (5)</option>
+            {ABUNDANCE_GROUPS.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.label} ({g.count})
+              </option>
+            ))}
+            <option value="ALL">All Winter Birds ({BIRDS.length})</option>
           </select>
         </label>
 
@@ -129,7 +140,7 @@ export default function StoryDeck({
           </p>
           <button
             onClick={() => {
-              setSeasonFilter('ALL');
+              setAbundanceFilter('ALL');
               setSelectedCorridor('ALL');
             }}
             className="genesis-btn app-btn-active px-5 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer"
@@ -189,9 +200,9 @@ export default function StoryDeck({
               </div>
 
               <div className="genesis-subpanel px-3.5 py-2.5 flex items-center justify-between text-xs">
-                <span className="theme-accent font-bold uppercase">Winter Odds:</span>
+                <span className="theme-accent font-bold uppercase">Winter Group:</span>
                 <span className="theme-highlight font-black uppercase">
-                  {activeBird.winterSpotOdds}
+                  {getGroupLabel(activeBird.abundance)}
                 </span>
               </div>
             </div>
