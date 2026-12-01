@@ -64,11 +64,11 @@ export default function TrailHostGame({
 
   return (
     <div className="space-y-5">
-      {/* Clean Dropdown Tour Stop Selector (Replaces 10-Button Row) */}
+      {/* Clean Dropdown Tour Stop Selector */}
       <div className="genesis-panel p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <label className="block flex-1 space-y-1">
-          <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
-            SELECT SNOWMOBILE TOUR STOP
+          <span className="block text-[10px] font-black uppercase tracking-[0.18em] theme-accent">
+            Select Snowmobile Tour Stop
           </span>
           <select
             value={activeIdx}
@@ -79,7 +79,7 @@ export default function TrailHostGame({
               const done = completedIds.includes(s.id);
               return (
                 <option key={s.id} value={idx}>
-                  STOP {String(idx + 1).padStart(2, '0')}: {s.tourStop} {done ? '✓' : ''}
+                  Stop {String(idx + 1).padStart(2, '0')}: {s.tourStop} {done ? '✓' : ''}
                 </option>
               );
             })}
@@ -87,8 +87,8 @@ export default function TrailHostGame({
         </label>
 
         <div className="genesis-subpanel px-4 py-2 text-xs font-black uppercase tracking-wider shrink-0">
-          <span className="text-blue-300 mr-2">CLEARED:</span>
-          <span className="text-yellow-300">
+          <span className="theme-secondary mr-2">Cleared:</span>
+          <span className="theme-highlight">
             {completedIds.length} / {TRAIL_SCENARIOS.length}
           </span>
         </div>
@@ -96,34 +96,33 @@ export default function TrailHostGame({
 
       {/* Main Scenario Dialogue Card */}
       <div className="genesis-panel overflow-hidden">
-        {/* Top Sighting Scene */}
-        <div className="grid grid-cols-1 md:grid-cols-12 border-b-2 border-blue-700 bg-[#060a22]/80">
+        <div className="grid grid-cols-1 md:grid-cols-12 border-b app-divider bg-black/20">
           <div className="md:col-span-4 p-4">
-            <div className="aspect-[4/3] bg-slate-950 border-2 border-blue-500 overflow-hidden">
+            <div className="aspect-[4/3] bg-slate-950 app-frame">
               <img
                 src={bird.image}
                 alt={bird.commonName}
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="pt-2 pb-2.5 text-[11px] font-black uppercase tracking-wider text-yellow-300">
-              SIGHTING: {bird.commonName}
+            <div className="pt-2 pb-2.5 text-[11px] font-black uppercase tracking-wider theme-highlight">
+              Sighting: {bird.commonName}
             </div>
             <BirdSoundButton
               birdId={bird.id}
               scientificName={bird.scientificName}
-              label="HEAR BIRD CALL"
+              label="Hear Bird Call"
             />
           </div>
 
           <div className="md:col-span-8 p-5 flex flex-col justify-center space-y-3">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+            <div className="text-[11px] font-bold uppercase tracking-widest theme-accent">
               {scenario.tourStop} · {scenario.weatherMood}
             </div>
 
-            <div className="genesis-subpanel border-yellow-400/70 p-4 space-y-1">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-yellow-300">
-                ► GUEST ASKS YOU:
+            <div className="genesis-subpanel p-4 space-y-1">
+              <div className="text-[10px] font-black uppercase tracking-[0.16em] theme-highlight">
+                <span className="retro-glyph">► </span>Guest Asks You:
               </div>
               <p className="text-sm sm:text-base text-white leading-relaxed genesis-body-font">
                 {scenario.guestPrompt}
@@ -134,23 +133,22 @@ export default function TrailHostGame({
 
         {/* Guide Dialogue Choices */}
         <div className="p-5 sm:p-6 space-y-4">
-          <div className="text-xs font-black uppercase tracking-[0.18em] text-blue-300">
-            CHOOSE YOUR GUIDE RESPONSE:
+          <div className="text-xs font-black uppercase tracking-[0.16em] theme-secondary">
+            Choose Your Guide Response:
           </div>
 
           <div className="space-y-3">
             {shuffledOptions.map((opt, idx) => {
               const isSelected = selectedOptionId === opt.id;
-              let btnStyle =
-                'bg-slate-900/90 border-blue-700 hover:border-yellow-300 text-slate-100';
+              let btnStyle = 'app-btn-idle';
 
               if (isSelected) {
                 if (opt.rating === 'master-host') {
-                  btnStyle = 'bg-emerald-900/70 border-yellow-300 text-white';
+                  btnStyle = 'bg-emerald-900/70 border border-emerald-400 text-white';
                 } else if (opt.rating === 'close-but-dry') {
-                  btnStyle = 'bg-amber-950/70 border-amber-400 text-amber-100';
+                  btnStyle = 'bg-amber-950/70 border border-amber-400 text-amber-100';
                 } else {
-                  btnStyle = 'bg-rose-950/70 border-rose-400 text-rose-100';
+                  btnStyle = 'bg-rose-950/70 border border-rose-400 text-rose-100';
                 }
               }
 
@@ -158,9 +156,9 @@ export default function TrailHostGame({
                 <button
                   key={opt.id}
                   onClick={() => handleSelectOption(opt)}
-                  className={`genesis-btn w-full text-left p-4 border-2 transition flex items-start gap-3 cursor-pointer ${btnStyle}`}
+                  className={`genesis-btn w-full text-left p-4 transition flex items-start gap-3 cursor-pointer ${btnStyle}`}
                 >
-                  <span className="font-mono text-sm font-black text-yellow-300 shrink-0">
+                  <span className="text-sm font-black theme-highlight shrink-0">
                     {String.fromCharCode(65 + idx)}.
                   </span>
                   <span className="text-sm leading-relaxed genesis-body-font">{opt.label}</span>
@@ -171,28 +169,24 @@ export default function TrailHostGame({
 
           {/* Feedback Box */}
           {selectedOption && (
-            <div
-              className={`genesis-subpanel p-4 sm:p-5 space-y-3 ${
-                selectedOption.rating === 'master-host'
-                  ? 'border-emerald-400'
-                  : selectedOption.rating === 'close-but-dry'
-                  ? 'border-amber-400'
-                  : 'border-rose-400'
-              }`}
-            >
-              <div className="text-xs font-black uppercase tracking-[0.18em]">
+            <div className="genesis-subpanel p-4 sm:p-5 space-y-3">
+              <div className="text-xs font-black uppercase tracking-[0.14em]">
                 {selectedOption.rating === 'master-host' && (
                   <span className="text-emerald-300">
-                    ► S-RANK HOST STORY! {!triedWrongThisStop ? '(+60 XP)' : '(+35 XP)'}
+                    <span className="retro-glyph">► </span>Master Host Story!{' '}
+                    {!triedWrongThisStop ? '(+60 XP)' : '(+35 XP)'}
                   </span>
                 )}
                 {selectedOption.rating === 'close-but-dry' && (
                   <span className="text-amber-300">
-                    ► TOO DRY / TEXTBOOK — PICK A BETTER STORY!
+                    <span className="retro-glyph">► </span>Too Dry / Textbook — Pick a Better
+                    Story!
                   </span>
                 )}
                 {selectedOption.rating === 'common-myth' && (
-                  <span className="text-rose-300">► TOUR MYTH ALERT — TRY AGAIN!</span>
+                  <span className="text-rose-300">
+                    <span className="retro-glyph">► </span>Tour Myth Alert — Try Again!
+                  </span>
                 )}
               </div>
 
@@ -201,16 +195,16 @@ export default function TrailHostGame({
               </p>
 
               {masteredNow && (
-                <div className="pt-3 border-t border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-xs text-yellow-200 genesis-body-font">
-                    <strong className="font-mono uppercase text-yellow-300">TAKEAWAY: </strong>
+                <div className="pt-3 border-t app-divider flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs text-slate-200 genesis-body-font">
+                    <strong className="uppercase theme-highlight">Takeaway: </strong>
                     {scenario.pocketTakeaway}
                   </p>
                   <button
                     onClick={() => goToStop((activeIdx + 1) % TRAIL_SCENARIOS.length)}
-                    className="genesis-btn px-5 py-2.5 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-xs font-black uppercase tracking-wider text-white shrink-0 cursor-pointer"
+                    className="genesis-btn app-btn-active px-5 py-2.5 text-xs font-black uppercase tracking-wider shrink-0 cursor-pointer"
                   >
-                    NEXT STOP ►
+                    Next Stop<span className="retro-glyph"> ►</span>
                   </button>
                 </div>
               )}

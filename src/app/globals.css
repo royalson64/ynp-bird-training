@@ -2,30 +2,189 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-deep: #050512;
-  --fg-snow: #f4f8fb;
+/* ============================================================================
+   THEME TOKENS:
+   1. 1990s-blue   -> "1990s (blue)"   (Default Sega Genesis Cobalt)
+   2. 1990s-purple -> "1990s (purple)" (Sega Genesis Royal Neon Purple)
+   3. modern       -> "Modern"         (2026 Clean Glassmorphic Web UI)
+   ============================================================================ */
+
+:root,
+html[data-theme="1990s-blue"] {
+  --bg-base: #050512;
+  --screen-bg: linear-gradient(180deg, #040410 0%, #090e2c 58%, #130a2b 100%);
+  --grid-line: rgba(37, 99, 235, 0.22);
+  --header-bg: rgba(5, 7, 27, 0.95);
+  --header-border: #2563eb;
+  --footer-bg: rgba(4, 5, 20, 0.92);
+  --footer-border: rgba(30, 58, 138, 0.85);
+
+  --panel-bg: linear-gradient(180deg, rgba(13, 22, 62, 0.94) 0%, rgba(8, 13, 38, 0.97) 100%);
+  --panel-border: #2563eb;
+  --panel-header-bg: rgba(23, 37, 84, 0.9);
+  --subpanel-bg: rgba(5, 8, 26, 0.86);
+  --subpanel-border: #1e3a8a;
+  --divider-color: rgba(30, 58, 138, 0.85);
+
+  --btn-idle-bg: rgba(15, 23, 42, 0.92);
+  --btn-idle-border: #1d4ed8;
+  --btn-idle-hover-border: #60a5fa;
+  --btn-active-bg: #1d4ed8;
+  --btn-active-hover-bg: #2563eb;
+  --btn-active-border: #fde047;
+  --btn-active-text: #ffffff;
+
+  --sound-idle-bg: rgba(30, 27, 75, 0.92);
+  --sound-idle-border: #22d3ee;
+  --sound-idle-text: #a5f3fc;
+
+  --select-bg: #070c26;
+  --select-border: #3b82f6;
+
+  --text-accent: #67e8f9;
+  --text-highlight: #fde047;
+  --text-secondary: #93c5fd;
+  --frame-border: #3b82f6;
+
+  --chrome-grad: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #93c5fd 35%,
+    #1d4ed8 52%,
+    #fde047 56%,
+    #f59e0b 82%,
+    #fef08a 100%
+  );
+  --chrome-glow: rgba(37, 99, 235, 0.48);
+
+  --radius-panel: 0px;
+  --radius-sub: 0px;
+  --radius-control: 0px;
+  --border-w: 2px;
+  --font-ui: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+html[data-theme="1990s-purple"] {
+  --bg-base: #090414;
+  --screen-bg: linear-gradient(180deg, #070312 0%, #170930 58%, #240936 100%);
+  --grid-line: rgba(168, 85, 247, 0.24);
+  --header-bg: rgba(12, 5, 28, 0.95);
+  --header-border: #9333ea;
+  --footer-bg: rgba(9, 4, 21, 0.92);
+  --footer-border: rgba(88, 28, 135, 0.85);
+
+  --panel-bg: linear-gradient(180deg, rgba(35, 14, 68, 0.94) 0%, rgba(19, 8, 42, 0.97) 100%);
+  --panel-border: #9333ea;
+  --panel-header-bg: rgba(59, 7, 100, 0.88);
+  --subpanel-bg: rgba(14, 6, 32, 0.86);
+  --subpanel-border: #6b21a8;
+  --divider-color: rgba(107, 33, 168, 0.85);
+
+  --btn-idle-bg: rgba(24, 12, 46, 0.92);
+  --btn-idle-border: #7e22ce;
+  --btn-idle-hover-border: #c084fc;
+  --btn-active-bg: #7e22ce;
+  --btn-active-hover-bg: #9333ea;
+  --btn-active-border: #fde047;
+  --btn-active-text: #ffffff;
+
+  --sound-idle-bg: rgba(46, 16, 101, 0.92);
+  --sound-idle-border: #e879f9;
+  --sound-idle-text: #f5d0fe;
+
+  --select-bg: #120729;
+  --select-border: #a855f7;
+
+  --text-accent: #e879f9;
+  --text-highlight: #fde047;
+  --text-secondary: #d8b4fe;
+  --frame-border: #a855f7;
+
+  --chrome-grad: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e9d5ff 35%,
+    #7e22ce 52%,
+    #fde047 56%,
+    #f59e0b 82%,
+    #fef08a 100%
+  );
+  --chrome-glow: rgba(168, 85, 247, 0.5);
+
+  --radius-panel: 0px;
+  --radius-sub: 0px;
+  --radius-control: 0px;
+  --border-w: 2px;
+  --font-ui: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+html[data-theme="modern"] {
+  --bg-base: #090d14;
+  --screen-bg:
+    radial-gradient(ellipse 75% 50% at 15% -10%, rgba(16, 185, 129, 0.13), transparent),
+    radial-gradient(ellipse 65% 45% at 85% 0%, rgba(56, 189, 248, 0.11), transparent),
+    linear-gradient(180deg, #090d14 0%, #0d131f 60%, #090d14 100%);
+  --grid-line: transparent;
+  --header-bg: rgba(9, 13, 20, 0.8);
+  --header-border: rgba(255, 255, 255, 0.09);
+  --footer-bg: rgba(9, 13, 20, 0.75);
+  --footer-border: rgba(255, 255, 255, 0.08);
+
+  --panel-bg: rgba(17, 24, 39, 0.72);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --panel-header-bg: rgba(255, 255, 255, 0.03);
+  --subpanel-bg: rgba(255, 255, 255, 0.035);
+  --subpanel-border: rgba(255, 255, 255, 0.08);
+  --divider-color: rgba(255, 255, 255, 0.08);
+
+  --btn-idle-bg: rgba(255, 255, 255, 0.045);
+  --btn-idle-border: rgba(255, 255, 255, 0.11);
+  --btn-idle-hover-border: rgba(255, 255, 255, 0.28);
+  --btn-active-bg: #f8fafc;
+  --btn-active-hover-bg: #e2e8f0;
+  --btn-active-border: #f8fafc;
+  --btn-active-text: #090d14;
+
+  --sound-idle-bg: rgba(16, 185, 129, 0.12);
+  --sound-idle-border: rgba(52, 211, 153, 0.35);
+  --sound-idle-text: #6ee7b7;
+
+  --select-bg: rgba(15, 23, 42, 0.85);
+  --select-border: rgba(255, 255, 255, 0.14);
+
+  --text-accent: #34d399;
+  --text-highlight: #38bdf8;
+  --text-secondary: #94a3b8;
+  --frame-border: rgba(255, 255, 255, 0.12);
+
+  --radius-panel: 18px;
+  --radius-sub: 12px;
+  --radius-control: 11px;
+  --border-w: 1px;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-  background-color: var(--bg-deep);
-  color: var(--fg-snow);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  background-color: var(--bg-base);
+  color: #f4f8fb;
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Unified 16-Bit Sega Genesis Backdrop & Overlays */
+/* ============================================================================
+   SEMANTIC THEME CLASSES
+   ============================================================================ */
+
 .genesis-screen {
-  background-color: #050512;
-  background-image:
-    linear-gradient(180deg, #040410 0%, #090e2c 58%, #130a2b 100%);
+  background-color: var(--bg-base);
+  background-image: var(--screen-bg);
 }
 
 .genesis-grid {
   background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.2) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, black 80%);
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, black 80%);
 }
@@ -35,68 +194,169 @@ body {
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.26) 3px,
-    rgba(0, 0, 0, 0.26) 4px
+    rgba(0, 0, 0, 0.25) 3px,
+    rgba(0, 0, 0, 0.25) 4px
   );
 }
 
-/* Beveled 16-Bit Chrome Title */
+/* Completely disable CRT scanlines, grid, blink, and retro glyphs in Modern 2026 mode */
+html[data-theme="modern"] .genesis-grid,
+html[data-theme="modern"] .genesis-scanlines,
+html[data-theme="modern"] .retro-glyph {
+  display: none !important;
+}
+
+.app-header {
+  background: var(--header-bg);
+  border-bottom: var(--border-w) solid var(--header-border);
+  backdrop-filter: blur(14px);
+}
+
+.app-footer {
+  background: var(--footer-bg);
+  border-top: var(--border-w) solid var(--footer-border);
+}
+
 .genesis-chrome-title {
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #93c5fd 35%,
-    #1d4ed8 52%,
-    #fde047 56%,
-    #f59e0b 82%,
-    #fef08a 100%
-  );
+  background: var(--chrome-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 0 #050718) drop-shadow(0 6px 14px rgba(37, 99, 235, 0.45));
+  filter: drop-shadow(0 4px 0 #050718) drop-shadow(0 6px 14px var(--chrome-glow));
 }
 
-/* Beveled 16-Bit Panels & Arcade Controls */
+html[data-theme="modern"] .genesis-chrome-title {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
+  font-style: normal !important;
+  letter-spacing: -0.025em !important;
+}
+
 .genesis-panel {
-  background: linear-gradient(180deg, rgba(13, 22, 62, 0.94) 0%, rgba(8, 13, 38, 0.97) 100%);
-  border: 2px solid #2563eb;
+  background: var(--panel-bg);
+  border: var(--border-w) solid var(--panel-border);
+  border-radius: var(--radius-panel);
   box-shadow:
-    inset 0 2px 0 rgba(147, 197, 253, 0.22),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.6),
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.55),
     0 6px 0 #03040d;
 }
 
-.genesis-subpanel {
-  background-color: rgba(5, 8, 26, 0.85);
-  border: 2px solid #1e3a8a;
+html[data-theme="modern"] .genesis-panel {
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
 }
 
+.app-panel-header {
+  background: var(--panel-header-bg);
+  border-bottom: var(--border-w) solid var(--panel-border);
+}
+
+.app-panel-footer {
+  background: var(--panel-header-bg);
+  border-top: var(--border-w) solid var(--panel-border);
+}
+
+.genesis-subpanel {
+  background-color: var(--subpanel-bg);
+  border: var(--border-w) solid var(--subpanel-border);
+  border-radius: var(--radius-sub);
+}
+
+.app-frame {
+  border: var(--border-w) solid var(--frame-border);
+  border-radius: var(--radius-sub);
+  overflow: hidden;
+}
+
+.app-divider {
+  border-color: var(--divider-color);
+}
+
+/* Buttons */
 .genesis-btn {
+  border-radius: var(--radius-control);
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.55),
+    inset 0 3px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.52),
     0 5px 0 #03040d;
 }
 
 .genesis-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.52),
     0 3px 0 #03040d;
 }
 
+html[data-theme="modern"] .genesis-btn {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.01em !important;
+}
+
+html[data-theme="modern"] .genesis-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.app-btn-idle {
+  background: var(--btn-idle-bg);
+  border: var(--border-w) solid var(--btn-idle-border);
+  color: #e2e8f0;
+}
+
+.app-btn-idle:hover:not(:disabled) {
+  border-color: var(--btn-idle-hover-border);
+  color: #ffffff;
+}
+
+.app-btn-active {
+  background: var(--btn-active-bg);
+  border: var(--border-w) solid var(--btn-active-border);
+  color: var(--btn-active-text);
+}
+
+.app-btn-active:hover:not(:disabled) {
+  background: var(--btn-active-hover-bg);
+}
+
+.app-btn-sound {
+  background: var(--sound-idle-bg);
+  border: var(--border-w) solid var(--sound-idle-border);
+  color: var(--sound-idle-text);
+}
+
+.app-btn-sound:hover:not(:disabled) {
+  border-color: var(--text-highlight);
+  color: #ffffff;
+}
+
 .genesis-select {
-  background-color: #070c26;
-  border: 2px solid #3b82f6;
+  background-color: var(--select-bg);
+  border: var(--border-w) solid var(--select-border);
+  border-radius: var(--radius-control);
   color: #f8fafc;
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
 }
 
 .genesis-select:focus {
   outline: none;
-  border-color: #fde047;
+  border-color: var(--text-highlight);
+}
+
+/* Text Accent Helpers */
+.theme-accent {
+  color: var(--text-accent);
+}
+
+.theme-highlight {
+  color: var(--text-highlight);
+}
+
+.theme-secondary {
+  color: var(--text-secondary);
 }
 
 @keyframes genesisBlink {
@@ -108,7 +368,11 @@ body {
   animation: genesisBlink 1.15s infinite;
 }
 
-/* Keep prose body copy super readable inside retro boxes */
+html[data-theme="modern"] .genesis-blink {
+  animation: none;
+  opacity: 0.8;
+}
+
 .genesis-body-font {
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

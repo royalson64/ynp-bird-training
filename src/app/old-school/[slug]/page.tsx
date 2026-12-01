@@ -50,55 +50,55 @@ export default async function OldSchoolSpeciesSlidePage({
       <div className="pointer-events-none fixed inset-0 genesis-grid" />
       <div className="pointer-events-none fixed inset-0 genesis-scanlines z-10" />
 
-      {/* Top 16-Bit Slide Deck Bar */}
-      <header className="relative z-20 border-b-2 border-blue-600 bg-[#05071b]/95 sticky top-0">
+      {/* Top Slide Deck Bar */}
+      <header className="relative z-20 app-header sticky top-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <Link
               href="/old-school"
-              className="genesis-btn px-3 py-1.5 bg-slate-900 border-2 border-blue-500 hover:border-yellow-300 text-blue-200 hover:text-white font-bold uppercase tracking-wider transition"
+              className="genesis-btn app-btn-idle px-3 py-1.5 font-bold uppercase tracking-wider transition"
             >
-              ◄ INDEX
+              <span className="retro-glyph">◄ </span>Index
             </Link>
             <Link
               href="/"
               className="hidden sm:inline-block px-2.5 py-1.5 text-slate-400 hover:text-white uppercase tracking-wider"
             >
-              MENU
+              Menu
             </Link>
           </div>
 
-          <div className="font-black uppercase tracking-[0.22em] text-yellow-300">
-            SLIDE {slideNum} / {totalNum}
+          <div className="font-black uppercase tracking-[0.18em] theme-highlight">
+            Slide {slideNum} / {totalNum}
           </div>
 
           <div className="flex items-center gap-2">
             {prevBird ? (
               <Link
                 href={`/old-school/${prevBird.id}`}
-                className="genesis-btn px-3 py-1.5 bg-slate-900 border-2 border-blue-500 hover:border-yellow-300 text-white font-bold uppercase tracking-wider transition"
+                className="genesis-btn app-btn-idle px-3 py-1.5 font-bold uppercase tracking-wider transition"
               >
-                ◄ PREV
+                <span className="retro-glyph">◄ </span>Prev
               </Link>
             ) : (
-              <span className="px-3 py-1.5 bg-slate-950 border-2 border-slate-800 text-slate-600 font-bold uppercase tracking-wider cursor-not-allowed">
-                ◄ PREV
+              <span className="px-3 py-1.5 bg-black/30 border border-white/10 text-slate-600 font-bold uppercase tracking-wider cursor-not-allowed">
+                Prev
               </span>
             )}
 
             {nextBird ? (
               <Link
                 href={`/old-school/${nextBird.id}`}
-                className="genesis-btn px-3.5 py-1.5 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-white font-black uppercase tracking-wider transition"
+                className="genesis-btn app-btn-active px-3.5 py-1.5 font-black uppercase tracking-wider transition"
               >
-                NEXT ►
+                Next<span className="retro-glyph"> ►</span>
               </Link>
             ) : (
               <Link
                 href="/old-school"
-                className="genesis-btn px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 border-2 border-yellow-300 text-white font-black uppercase tracking-wider transition"
+                className="genesis-btn app-btn-active px-3.5 py-1.5 font-black uppercase tracking-wider transition"
               >
-                INDEX ►
+                Index<span className="retro-glyph"> ►</span>
               </Link>
             )}
           </div>
@@ -106,73 +106,70 @@ export default async function OldSchoolSpeciesSlidePage({
       </header>
 
       {/* Main Static Data Slide */}
-      <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+      <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pb-16 pt-6 sm:py-9 space-y-6">
         <article className="genesis-panel overflow-hidden">
-          {/* Slide Title Header */}
-          <div className="bg-blue-950/90 border-b-2 border-blue-600 px-5 sm:px-7 py-4 flex flex-wrap items-baseline justify-between gap-3">
+          <div className="app-panel-header px-5 sm:px-7 py-4 flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300">
-                FILE #{slideNum} · “{bird.nickname.toUpperCase()}”
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] theme-accent">
+                File #{slideNum} · “{bird.nickname}”
               </div>
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white mt-0.5">
                 {bird.commonName}{' '}
-                <span className="text-sm sm:text-base font-normal italic text-blue-300">
+                <span className="text-sm sm:text-base font-normal italic theme-secondary">
                   ({bird.scientificName})
                 </span>
               </h1>
             </div>
-            <span className="px-3 py-1 bg-[#05081c] border-2 border-yellow-400/80 text-[11px] font-bold uppercase tracking-wider text-yellow-300">
+            <span className="genesis-subpanel px-3 py-1 text-[11px] font-bold uppercase tracking-wider theme-highlight">
               {bird.seasonBadge}
             </span>
           </div>
 
-          {/* 2-Column Static Bio Body */}
           <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
-            {/* Left Column: Framed Sprite/Photo + Stat Block */}
+            {/* Left Column */}
             <div className="lg:col-span-5 space-y-5">
               <div className="genesis-subpanel p-2.5">
-                <div className="aspect-[4/3] bg-slate-950 overflow-hidden border-2 border-blue-500">
+                <div className="aspect-[4/3] bg-slate-950 app-frame">
                   <img
                     src={bird.image}
                     alt={bird.commonName}
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="pt-2 px-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-blue-300">
-                  <span>PLATE #{slideNum}</span>
+                <div className="pt-2 px-1 flex items-center justify-between text-[10px] uppercase tracking-wider theme-secondary">
+                  <span>Plate #{slideNum}</span>
                   <span>{bird.funFactBadge}</span>
                 </div>
                 <div className="pt-2.5">
                   <BirdSoundButton
                     birdId={bird.id}
                     scientificName={bird.scientificName}
-                    label="HEAR BIRD CALL"
+                    label="Hear Bird Call"
                   />
                 </div>
               </div>
 
-              {/* 16-Bit Stat Block */}
-              <div className="genesis-subpanel divide-y divide-blue-900/80 text-xs">
-                <div className="bg-blue-950/80 px-3.5 py-2 font-black uppercase tracking-widest text-yellow-300">
-                  SPECIES STATS
+              <div className="genesis-subpanel divide-y app-divider text-xs overflow-hidden">
+                <div className="app-panel-header px-3.5 py-2 font-black uppercase tracking-widest theme-highlight">
+                  Species Stats
                 </div>
                 <div className="p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-widest text-cyan-300">SIZE</div>
+                  <div className="text-[10px] uppercase tracking-widest theme-accent">Size</div>
                   <div className="text-slate-100 genesis-body-font">{bird.sizeSummary}</div>
                 </div>
                 <div className="p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-widest text-cyan-300">
-                    WINTER SLED ODDS
+                  <div className="text-[10px] uppercase tracking-widest theme-accent">
+                    Winter Sled Odds
                   </div>
-                  <div className="text-yellow-300 font-bold uppercase">{bird.winterSpotOdds}</div>
+                  <div className="theme-highlight font-bold uppercase">{bird.winterSpotOdds}</div>
                 </div>
                 <div className="p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-widest text-cyan-300">CALL</div>
+                  <div className="text-[10px] uppercase tracking-widest theme-accent">Call</div>
                   <div className="text-slate-100 genesis-body-font">{bird.soundCue}</div>
                 </div>
                 <div className="p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-widest text-cyan-300">
-                    PARK CORRIDORS
+                  <div className="text-[10px] uppercase tracking-widest theme-accent">
+                    Park Corridors
                   </div>
                   <div className="text-slate-100 genesis-body-font">
                     {bird.corridors.join(' · ')}
@@ -181,51 +178,47 @@ export default async function OldSchoolSpeciesSlidePage({
               </div>
             </div>
 
-            {/* Right Column: Static Study Readouts */}
+            {/* Right Column */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Tour Quote Highlight */}
-              <section className="genesis-subpanel border-yellow-400/70 p-4 space-y-1.5">
-                <h2 className="text-xs font-black uppercase tracking-[0.18em] text-yellow-300">
-                  ► WHAT TO TELL GUESTS ON TOUR
+              <section className="genesis-subpanel p-4 space-y-1.5">
+                <h2 className="text-xs font-black uppercase tracking-[0.14em] theme-highlight">
+                  <span className="retro-glyph">► </span>What to Tell Guests on Tour
                 </h2>
                 <p className="text-sm sm:text-base text-white leading-relaxed genesis-body-font">
                   {bird.guestHook}
                 </p>
               </section>
 
-              {/* NW Wyoming Secret */}
               <section className="genesis-subpanel p-4 space-y-1.5">
-                <h2 className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-                  ► NW WYOMING &amp; PARK LORE
+                <h2 className="text-xs font-black uppercase tracking-[0.14em] theme-accent">
+                  <span className="retro-glyph">► </span>NW Wyoming &amp; Park Lore
                 </h2>
                 <p className="text-sm text-slate-200 leading-relaxed genesis-body-font">
                   {bird.nwWyomingSecret}
                 </p>
               </section>
 
-              {/* Field Marks */}
               <section className="genesis-subpanel p-4 space-y-2">
-                <h2 className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-                  ► 3-SECOND FIELD ID MARKS
+                <h2 className="text-xs font-black uppercase tracking-[0.14em] theme-accent">
+                  <span className="retro-glyph">► </span>3-Second Field ID Marks
                 </h2>
                 <ul className="space-y-1.5 text-sm text-slate-200 genesis-body-font">
                   {bird.quickIdMarks.map((mark, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="font-mono text-yellow-300 font-bold">{idx + 1}.</span>
+                      <span className="theme-highlight font-bold">{idx + 1}.</span>
                       <span>{mark}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="pt-2 mt-2 border-t border-blue-900 text-xs text-blue-200 genesis-body-font">
-                  <strong className="font-mono uppercase text-rose-300">LOOKALIKE TRAP: </strong>
+                <div className="pt-2 mt-2 border-t app-divider text-xs theme-secondary genesis-body-font">
+                  <strong className="uppercase text-rose-300">Lookalike Trap: </strong>
                   {bird.lookalikeTip}
                 </div>
               </section>
 
-              {/* Winter Survival */}
               <section className="genesis-subpanel p-4 space-y-1.5">
-                <h2 className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-                  ► WINTER SURVIVAL TECH
+                <h2 className="text-xs font-black uppercase tracking-[0.14em] theme-accent">
+                  <span className="retro-glyph">► </span>Winter Survival Tech
                 </h2>
                 <p className="text-sm text-slate-200 leading-relaxed genesis-body-font">
                   {bird.winterSurvival}
@@ -234,31 +227,30 @@ export default async function OldSchoolSpeciesSlidePage({
             </div>
           </div>
 
-          {/* Slide Bottom Prev / Next Bar */}
-          <div className="bg-blue-950/90 border-t-2 border-blue-600 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-bold uppercase tracking-wider">
+          <div className="app-panel-footer px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-bold uppercase tracking-wider">
             {prevBird ? (
               <Link
                 href={`/old-school/${prevBird.id}`}
-                className="text-blue-200 hover:text-yellow-300 transition"
+                className="theme-secondary hover:text-white transition"
               >
-                ◄ #{String(index).padStart(2, '0')} {prevBird.commonName}
+                ← #{String(index).padStart(2, '0')} {prevBird.commonName}
               </Link>
             ) : (
-              <Link href="/old-school" className="text-blue-300 hover:text-white">
-                ◄ BACK TO INDEX
+              <Link href="/old-school" className="theme-secondary hover:text-white">
+                ← Back to Index
               </Link>
             )}
 
             {nextBird ? (
               <Link
                 href={`/old-school/${nextBird.id}`}
-                className="text-yellow-300 hover:text-white transition"
+                className="theme-highlight hover:text-white transition"
               >
-                #{String(index + 2).padStart(2, '0')} {nextBird.commonName} ►
+                #{String(index + 2).padStart(2, '0')} {nextBird.commonName} →
               </Link>
             ) : (
               <Link href="/old-school" className="text-emerald-300 hover:text-white">
-                FINISH · RETURN TO INDEX ►
+                Finish · Return to Index →
               </Link>
             )}
           </div>
@@ -266,10 +258,10 @@ export default async function OldSchoolSpeciesSlidePage({
 
         {/* Compact Numbered Slide Selector */}
         <div className="genesis-panel p-4 space-y-2.5">
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-blue-300 font-bold">
-            <span>SELECT SLIDE NUMBER</span>
-            <Link href="/new-school" className="text-yellow-300 hover:underline">
-              SWITCH TO NEW SCHOOL QUIZ ►
+          <div className="flex items-center justify-between text-[11px] uppercase tracking-widest theme-secondary font-bold">
+            <span>Select Slide Number</span>
+            <Link href="/new-school" className="theme-highlight hover:underline">
+              Switch to New School Quiz →
             </Link>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -280,10 +272,8 @@ export default async function OldSchoolSpeciesSlidePage({
                   key={b.id}
                   href={`/old-school/${b.id}`}
                   title={b.commonName}
-                  className={`w-9 h-8 flex items-center justify-center text-xs font-black border-2 transition ${
-                    active
-                      ? 'bg-blue-600 border-yellow-300 text-yellow-300'
-                      : 'bg-[#05081c] border-blue-800 text-slate-300 hover:border-blue-400 hover:text-white'
+                  className={`genesis-btn w-9 h-8 flex items-center justify-center text-xs font-black transition ${
+                    active ? 'app-btn-active' : 'app-btn-idle'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')}

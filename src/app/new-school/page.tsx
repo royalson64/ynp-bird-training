@@ -41,93 +41,87 @@ export default function NewSchoolAppPage() {
       <div className="pointer-events-none fixed inset-0 genesis-grid" />
       <div className="pointer-events-none fixed inset-0 genesis-scanlines z-10" />
 
-      {/* Top 16-Bit Sega Genesis Arcade HUD */}
-      <header className="relative z-20 border-b-2 border-blue-600 bg-[#05071b]/95 sticky top-0">
+      {/* Top HUD Header */}
+      <header className="relative z-20 app-header sticky top-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-3">
-          {/* Top Bar: Menu Return + 1P Score HUD */}
+          {/* Top Bar: Menu Return + Score HUD */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Link
                 href="/"
-                className="genesis-btn px-3 py-1.5 bg-slate-900 border-2 border-blue-500 hover:border-yellow-300 text-blue-200 hover:text-white text-xs font-bold uppercase tracking-wider transition"
+                className="genesis-btn app-btn-idle px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition"
               >
-                ◄ MENU
+                <span className="retro-glyph">◄ </span>Menu
               </Link>
               <div>
                 <div className="text-sm sm:text-base font-black italic uppercase tracking-wider genesis-chrome-title">
-                  YELLOWSTONE BIRDS
+                  Yellowstone Birds
                 </div>
-                <div className="text-[10px] uppercase tracking-[0.2em] text-cyan-300 font-bold">
-                  NEW SCHOOL · GUIDE TRAINER
+                <div className="text-[10px] uppercase tracking-[0.18em] theme-accent font-bold">
+                  New School · Guide Trainer
                 </div>
               </div>
             </div>
 
-            {/* 16-Bit Scoreboard Strip */}
+            {/* Scoreboard Strip */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="genesis-subpanel px-3 py-1.5 flex items-center gap-2">
-                <span className="text-cyan-300 font-bold uppercase text-[11px]">RANK:</span>
+                <span className="theme-accent font-bold uppercase text-[11px]">Rank:</span>
                 <span className="font-black uppercase text-white">
                   {hydrated ? rank.title : 'Rookie Trail Guide'}
                 </span>
               </div>
               <div className="genesis-subpanel px-3 py-1.5 flex items-center gap-1.5">
-                <span className="text-yellow-300 font-black">{hydrated ? progress.xp : 0}</span>
-                <span className="text-blue-300 text-[11px] font-bold">XP</span>
+                <span className="theme-highlight font-black">{hydrated ? progress.xp : 0}</span>
+                <span className="theme-secondary text-[11px] font-bold">XP</span>
               </div>
               <div className="hidden sm:flex genesis-subpanel px-3 py-1.5 items-center gap-1.5">
                 <span className="text-emerald-300 font-black">
                   {hydrated ? masteredBirdsCount : 0}/20
                 </span>
-                <span className="text-blue-300 text-[11px] font-bold">MASTERED</span>
+                <span className="theme-secondary text-[11px] font-bold">Mastered</span>
               </div>
               <div className="hidden md:flex genesis-subpanel px-3 py-1.5 items-center gap-1.5">
                 <span className="text-orange-300 font-black">
                   {hydrated ? progress.bestStreak : 0}
                 </span>
-                <span className="text-blue-300 text-[11px] font-bold">STREAK</span>
+                <span className="theme-secondary text-[11px] font-bold">Streak</span>
               </div>
             </div>
           </div>
 
-          {/* 3 Clean Arcade Mode Buttons */}
+          {/* 3 Clean Mode Buttons */}
           <nav className="grid grid-cols-3 gap-2">
             <button
               onClick={() => setActiveTab('deck')}
-              className={`genesis-btn py-2.5 px-2 border-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
-                activeTab === 'deck'
-                  ? 'bg-blue-700 border-yellow-300 text-white'
-                  : 'bg-slate-900/90 border-blue-800 text-slate-300 hover:border-blue-400'
+              className={`genesis-btn py-2.5 px-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
+                activeTab === 'deck' ? 'app-btn-active' : 'app-btn-idle'
               }`}
             >
-              <span className={activeTab === 'deck' ? 'text-yellow-300 mr-1.5' : 'hidden'}>►</span>
-              CARDS ({hydrated ? cardsReadCount : 0}/20)
+              {activeTab === 'deck' && <span className="retro-glyph text-yellow-300 mr-1.5">►</span>}
+              Cards ({hydrated ? cardsReadCount : 0}/20)
             </button>
 
             <button
               onClick={() => setActiveTab('spotter')}
-              className={`genesis-btn py-2.5 px-2 border-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
-                activeTab === 'spotter'
-                  ? 'bg-blue-700 border-yellow-300 text-white'
-                  : 'bg-slate-900/90 border-blue-800 text-slate-300 hover:border-blue-400'
+              className={`genesis-btn py-2.5 px-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
+                activeTab === 'spotter' ? 'app-btn-active' : 'app-btn-idle'
               }`}
             >
-              <span className={activeTab === 'spotter' ? 'text-yellow-300 mr-1.5' : 'hidden'}>
-                ►
-              </span>
-              SPOTTER QUIZ
+              {activeTab === 'spotter' && (
+                <span className="retro-glyph text-yellow-300 mr-1.5">►</span>
+              )}
+              Spotter Quiz
             </button>
 
             <button
               onClick={() => setActiveTab('host')}
-              className={`genesis-btn py-2.5 px-2 border-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
-                activeTab === 'host'
-                  ? 'bg-blue-700 border-yellow-300 text-white'
-                  : 'bg-slate-900/90 border-blue-800 text-slate-300 hover:border-blue-400'
+              className={`genesis-btn py-2.5 px-2 text-xs sm:text-sm font-black uppercase tracking-wider transition cursor-pointer ${
+                activeTab === 'host' ? 'app-btn-active' : 'app-btn-idle'
               }`}
             >
-              <span className={activeTab === 'host' ? 'text-yellow-300 mr-1.5' : 'hidden'}>►</span>
-              TRAIL HOST ({hydrated ? progress.scenariosCompleted.length : 0}/
+              {activeTab === 'host' && <span className="retro-glyph text-yellow-300 mr-1.5">►</span>}
+              Trail Host ({hydrated ? progress.scenariosCompleted.length : 0}/
               {TRAIL_SCENARIOS.length})
             </button>
           </nav>
@@ -156,13 +150,13 @@ export default function NewSchoolAppPage() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-20 border-t-2 border-blue-900/80 bg-[#040514]/90 py-4 px-4 sm:px-6 text-[11px] uppercase tracking-wider text-slate-400">
+      {/* Footer (extra right/bottom padding so discreet ThemeSwitcher pill never overlaps) */}
+      <footer className="relative z-20 app-footer py-4 pb-14 sm:pb-4 px-4 sm:px-6 sm:pr-48 text-[11px] uppercase tracking-wider text-slate-400">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <span>SAVES AUTOMATICALLY ON DEVICE</span>
-            <Link href="/old-school" className="text-cyan-300 hover:text-yellow-300">
-              OLD SCHOOL SLIDES ►
+            <span>Saves automatically on device</span>
+            <Link href="/old-school" className="theme-accent hover:underline">
+              Old School Slides →
             </Link>
           </div>
 
@@ -177,7 +171,7 @@ export default function NewSchoolAppPage() {
               }}
               className="text-rose-400 hover:text-rose-300 font-bold uppercase cursor-pointer"
             >
-              [RESET SAVE DATA]
+              Reset Progress
             </button>
           )}
         </div>

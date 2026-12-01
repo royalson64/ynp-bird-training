@@ -8,7 +8,7 @@ export const metadata = {
     'Static 20-slide species compendium and index for Yellowstone National Park snowmobile tour guides.',
 };
 
-function GenesisIndexSection({
+function SlideIndexSection({
   title,
   subtitle,
   items,
@@ -20,33 +20,33 @@ function GenesisIndexSection({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-        <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.16em] text-yellow-300">
+        <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.14em] theme-highlight">
           {title}
         </h2>
-        <span className="text-[11px] uppercase tracking-widest text-blue-300">{subtitle}</span>
+        <span className="text-[11px] uppercase tracking-widest theme-secondary">{subtitle}</span>
       </div>
 
-      <div className="genesis-panel divide-y-2 divide-blue-900/80">
+      <div className="genesis-panel overflow-hidden divide-y app-divider">
         {items.map(({ bird, slideNumber }) => {
           const padded = String(slideNumber).padStart(2, '0');
           return (
             <Link
               key={bird.id}
               href={`/old-school/${bird.id}`}
-              className="group flex items-center justify-between gap-4 px-4 py-3 hover:bg-blue-700/40 transition"
+              className="group flex items-center justify-between gap-4 px-4 py-3 hover:bg-white/5 transition"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="text-xs font-black text-cyan-300 w-8 shrink-0">#{padded}</span>
+                <span className="text-xs font-black theme-accent w-8 shrink-0">#{padded}</span>
                 <img
                   src={bird.image}
                   alt={bird.commonName}
-                  className="w-12 h-9 object-cover border-2 border-blue-500 group-hover:border-yellow-300 shrink-0 bg-slate-950"
+                  className="w-12 h-9 object-cover app-frame shrink-0 bg-slate-950"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-white group-hover:text-yellow-300 truncate">
+                  <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-white group-hover:underline truncate">
                     {bird.commonName}
                   </div>
-                  <div className="text-[11px] text-blue-300 truncate">{bird.funFactBadge}</div>
+                  <div className="text-[11px] theme-secondary truncate">{bird.funFactBadge}</div>
                 </div>
               </div>
 
@@ -54,8 +54,8 @@ function GenesisIndexSection({
                 <span className="hidden md:inline-block text-[11px] uppercase tracking-wider text-slate-300">
                   {bird.winterSpotOdds}
                 </span>
-                <span className="text-xs font-black uppercase tracking-widest text-yellow-300 group-hover:translate-x-0.5 transition">
-                  ► VIEW
+                <span className="text-xs font-black uppercase tracking-widest theme-highlight group-hover:translate-x-0.5 transition">
+                  <span className="retro-glyph">► </span>View
                 </span>
               </div>
             </Link>
@@ -84,41 +84,40 @@ export default function OldSchoolIndexPage() {
       <div className="pointer-events-none fixed inset-0 genesis-grid" />
       <div className="pointer-events-none fixed inset-0 genesis-scanlines z-10" />
 
-      {/* Top 16-Bit Navigation Bar */}
-      <header className="relative z-20 border-b-2 border-blue-600 bg-[#05071b]/95 sticky top-0">
+      {/* Top Navigation Bar */}
+      <header className="relative z-20 app-header sticky top-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <Link
             href="/"
-            className="genesis-btn px-3 py-1.5 bg-slate-900 border-2 border-blue-500 hover:border-yellow-300 text-blue-200 hover:text-white font-bold uppercase tracking-wider transition"
+            className="genesis-btn app-btn-idle px-3 py-1.5 font-bold uppercase tracking-wider transition"
           >
-            ◄ MAIN MENU
+            <span className="retro-glyph">◄ </span>Main Menu
           </Link>
 
-          <span className="text-xs font-black uppercase tracking-[0.2em] text-cyan-300">
-            OLD SCHOOL · SLIDE LIBRARY
+          <span className="text-xs font-black uppercase tracking-[0.18em] theme-accent">
+            Old School · Slide Library
           </span>
 
           <Link
             href="/new-school"
-            className="genesis-btn px-3 py-1.5 bg-blue-700 border-2 border-yellow-300 hover:bg-blue-600 text-white font-bold uppercase tracking-wider transition"
+            className="genesis-btn app-btn-active px-3 py-1.5 font-bold uppercase tracking-wider transition"
           >
-            NEW SCHOOL ►
+            New School<span className="retro-glyph"> ►</span>
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-        {/* Title & Start Slide 01 Box */}
         <div className="genesis-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="text-[11px] uppercase tracking-[0.25em] text-cyan-300 font-bold">
-              STATIC STUDY ARCHIVE · 20 SPECIES
+            <div className="text-[11px] uppercase tracking-[0.2em] theme-accent font-bold">
+              Static Study Archive · 20 Species
             </div>
             <h1 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wider genesis-chrome-title">
-              SPECIES SLIDE INDEX
+              Species Slide Index
             </h1>
-            <p className="text-xs sm:text-sm text-blue-200 genesis-body-font max-w-xl">
+            <p className="text-xs sm:text-sm theme-secondary genesis-body-font max-w-xl">
               Step through all 20 static reference slides in order, or pick any Yellowstone bird
               from the directory below.
             </p>
@@ -126,29 +125,27 @@ export default function OldSchoolIndexPage() {
 
           <Link
             href={`/old-school/${BIRDS[0].id}`}
-            className="genesis-btn px-5 py-3.5 bg-blue-700 hover:bg-blue-600 border-2 border-yellow-300 text-white font-black text-xs sm:text-sm uppercase tracking-[0.16em] text-center shrink-0 transition"
+            className="genesis-btn app-btn-active px-5 py-3.5 font-black text-xs sm:text-sm uppercase tracking-[0.14em] text-center shrink-0 transition"
           >
-            ► START SLIDE #01
+            <span className="retro-glyph">► </span>Start Slide #01
           </Link>
         </div>
 
-        {/* Winter Core Directory */}
-        <GenesisIndexSection
-          title="01. WINTER SLED SEASON BIRDS"
-          subtitle="SLIDES #01 – #15"
+        <SlideIndexSection
+          title="01. Winter Sled Season Birds"
+          subtitle="Slides #01 – #15"
           items={winterCore}
         />
 
-        {/* Warm Season Icons Directory */}
-        <GenesisIndexSection
-          title="02. WARM-SEASON PARK ICONS"
-          subtitle="SLIDES #16 – #20"
+        <SlideIndexSection
+          title="02. Warm-Season Park Icons"
+          subtitle="Slides #16 – #20"
           items={warmSeasonIcons}
         />
       </main>
 
-      <footer className="relative z-20 border-t-2 border-blue-900/80 bg-[#040514]/90 py-4 px-4 text-center text-[11px] uppercase tracking-[0.22em] text-slate-400">
-        OLD SCHOOL STATIC COMPENDIUM · 20 SLIDES
+      <footer className="relative z-20 app-footer py-4 pb-14 sm:pb-4 px-4 text-center text-[11px] uppercase tracking-[0.18em] text-slate-400">
+        Old School Static Compendium · 20 Slides
       </footer>
     </div>
   );
