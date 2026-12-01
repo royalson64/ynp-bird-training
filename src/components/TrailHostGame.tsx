@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { BIRDS } from '@/data/birds';
 import { ScenarioOption, TRAIL_SCENARIOS } from '@/data/scenarios';
 import BirdSoundButton from '@/components/BirdSoundButton';
+import BirdPhoto from '@/components/BirdPhoto';
 
 interface TrailHostGameProps {
   completedIds: string[];
@@ -98,13 +99,11 @@ export default function TrailHostGame({
       <div className="genesis-panel overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 border-b app-divider bg-black/20">
           <div className="md:col-span-4 p-4">
-            <div className="aspect-[4/3] bg-slate-950 app-frame">
-              <img
-                src={bird.image}
-                alt={bird.commonName}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <BirdPhoto
+              src={bird.image}
+              alt={bird.commonName}
+              className="aspect-[4/3] w-full app-frame"
+            />
             <div className="pt-2 pb-2.5 text-[11px] font-black uppercase tracking-wider theme-highlight">
               Sighting: {bird.commonName}
             </div>

@@ -130,24 +130,24 @@ export default function NewSchoolAppPage() {
       </header>
 
       <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {activeTab === 'deck' && (
+        <div className={activeTab === 'deck' ? 'block' : 'hidden'}>
           <StoryDeck
             birdRecords={progress.birds}
             onMarkRead={markCardRead}
             onJumpToSpotter={() => setActiveTab('spotter')}
           />
-        )}
+        </div>
 
-        {activeTab === 'spotter' && (
+        <div className={activeTab === 'spotter' ? 'block' : 'hidden'}>
           <WinterSpotter progress={progress} onAnswer={recordSpotterAnswer} />
-        )}
+        </div>
 
-        {activeTab === 'host' && (
+        <div className={activeTab === 'host' ? 'block' : 'hidden'}>
           <TrailHostGame
             completedIds={progress.scenariosCompleted}
             onScenarioMastered={recordScenarioMastered}
           />
-        )}
+        </div>
       </main>
 
       <footer className="relative z-20 app-footer py-4 pb-14 sm:pb-4 px-4 sm:px-6 sm:pr-48 text-[11px] uppercase tracking-wider text-slate-400">

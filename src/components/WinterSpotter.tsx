@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
 import { GuideProgress, pickWeightedBirds } from '@/lib/progress';
+import { buildSpotterClue, getTaxonBucket, SpotterCluePayload } from '@/lib/spotter-clues';
 import BirdSoundButton from '@/components/BirdSoundButton';
+import BirdPhoto from '@/components/BirdPhoto';
 
 interface WinterSpotterProps {
   progress: GuideProgress;
@@ -16,9 +18,42 @@ interface SpotterRoundQuestion {
   target: BirdSpecies;
   choices: BirdSpecies[];
   type: QuestionType;
+  clue?: SpotterCluePayload;
 }
 
 const ROUND_LENGTH = 8;
+const SESSION_HISTORY_KEY = 'ynp-spotter-history-v1';
+
+interface SpotterSessionHistory {
+  recentBirdIds: string[];
+  recentClueBirdIds: string[];
+  clueVariantByBird: Record<string, number>;
+}
+
+function loadSessionHistory(): SpotterSessionHistory {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_HISTORY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SpotterSessionHistory>;
+      return {
+        recentBirdIds: Array.isArray(parsed.recentBirdIds) ? parsed.recentBirdIds : [],
+        recentClueBirdIds: Array.isArray(parsed.recentClueBirdIds) ? parsed.recentClueBirdIds : [],
+        clueVariantByBird: parsed.clueVariantByBird ?? {},
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { recentBirdIds: [], recentClueBirdIds: [], clueVariantByBird: {} };
+}
+
+function saveSessionHistory(hist: SpotterSessionHistory) {
+  try {
+    window.sessionStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(hist));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -29,29 +64,114 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
+function pickPlausibleDistractors(
+  target: BirdSpecies,
+  poolBirds: BirdSpecies[],
+  count: number
+): BirdSpecies[] {
+  const targetBucket = getTaxonBucket(target);
+  const others = poolBirds.filter((b) => b.id !== target.id);
+
+  // 1. Prioritize lookalikes in the same taxonomic/visual group (e.g. 4 corvids, 4 ducks, 4 woodpeckers)
+  const sameBucketInPool = shuffleArray(
+    others.filter((b) => getTaxonBucket(b) === targetBucket)
+  );
+  if (sameBucketInPool.length >= count) {
+    return sameBucketInPool.slice(0, count);
+  }
+
+  // 2. Supplement from same taxonomic group across all winter birds if needed so family never leaks
+  const chosenIds = new Set<string>([target.id, ...sameBucketInPool.map((b) => b.id)]);
+  const sameBucketGlobal = shuffleArray(
+    BIRDS.filter((b) => !chosenIds.has(b.id) && getTaxonBucket(b) === targetBucket)
+  );
+
+  const combined = [...sameBucketInPool, ...sameBucketGlobal];
+  if (combined.length >= count) {
+    return combined.slice(0, count);
+  }
+
+  // 3. Final fallback: corridor peers from pool
+  for (const b of combined) chosenIds.add(b.id);
+  const sameCorridor = shuffleArray(
+    others.filter(
+      (b) => !chosenIds.has(b.id) && b.corridors.some((c) => target.corridors.includes(c))
+    )
+  );
+  const fallback = shuffleArray(others.filter((b) => !chosenIds.has(b.id)));
+  return [...combined, ...sameCorridor, ...fallback].slice(0, count);
+}
+
+const CLUE_SLOT_PATTERNS: [number, number][] = [
+  [1, 5],
+  [2, 5],
+  [2, 6],
+  [1, 6],
+];
+
 function buildRoundQuestions(
   progress: GuideProgress,
-  poolFilter: AbundanceGroup | 'ALL'
-): SpotterRoundQuestion[] {
-  const targets = pickWeightedBirds(progress, ROUND_LENGTH, poolFilter);
+  poolFilter: AbundanceGroup | 'ALL',
+  history: SpotterSessionHistory
+): { questions: SpotterRoundQuestion[]; updatedHistory: SpotterSessionHistory } {
+  const excludeSet = new Set(history.recentBirdIds.slice(-12));
+  const targets = pickWeightedBirds(progress, ROUND_LENGTH, poolFilter, excludeSet);
   const poolBirds =
     poolFilter === 'ALL' ? BIRDS : BIRDS.filter((b) => b.abundance === poolFilter);
 
-  return targets.map((target, idx) => {
-    const otherInPool = poolBirds.filter((b) => b.id !== target.id);
-    const sameCorridor = otherInPool.filter((b) =>
-      b.corridors.some((c) => target.corridors.includes(c))
-    );
-    const distractorPool =
-      sameCorridor.length >= 4 ? shuffleArray(sameCorridor) : shuffleArray(otherInPool);
-    const distractors = distractorPool.slice(0, 3);
-    const type: QuestionType = idx % 3 === 2 ? 'lore-to-photo' : 'photo-to-name';
+  // Pick 2 non-adjacent clue slots (never 0 or 7, so clue questions can never appear back-to-back across rounds)
+  const [slotA, slotB] =
+    CLUE_SLOT_PATTERNS[Math.floor(Math.random() * CLUE_SLOT_PATTERNS.length)];
+  const clueSlots = new Set<number>([slotA, slotB]);
+
+  // Ensure birds that recently had a clue question aren't placed in clue slots if avoidable
+  const recentClueSet = new Set(history.recentClueBirdIds.slice(-10));
+  const arrangedTargets = [...targets];
+  for (const slot of [slotA, slotB]) {
+    if (arrangedTargets[slot] && recentClueSet.has(arrangedTargets[slot].id)) {
+      const swapIdx = arrangedTargets.findIndex(
+        (b, i) => !clueSlots.has(i) && !recentClueSet.has(b.id)
+      );
+      if (swapIdx !== -1) {
+        [arrangedTargets[slot], arrangedTargets[swapIdx]] = [
+          arrangedTargets[swapIdx],
+          arrangedTargets[slot],
+        ];
+      }
+    }
+  }
+
+  const nextClueVariants = { ...history.clueVariantByBird };
+  const newClueBirdIds: string[] = [];
+
+  const questions = arrangedTargets.map((target, idx) => {
+    const distractors = pickPlausibleDistractors(target, poolBirds, 3);
+    const isClueRound = clueSlots.has(idx);
+    const type: QuestionType = isClueRound ? 'lore-to-photo' : 'photo-to-name';
+
+    let clue: SpotterCluePayload | undefined;
+    if (isClueRound) {
+      const prevVariant = nextClueVariants[target.id] ?? Math.floor(Math.random() * 3);
+      clue = buildSpotterClue(target, BIRDS, prevVariant);
+      nextClueVariants[target.id] = prevVariant + 1;
+      newClueBirdIds.push(target.id);
+    }
+
     return {
       target,
       choices: shuffleArray([target, ...distractors]),
       type,
+      clue,
     };
   });
+
+  const updatedHistory: SpotterSessionHistory = {
+    recentBirdIds: [...history.recentBirdIds, ...arrangedTargets.map((b) => b.id)].slice(-16),
+    recentClueBirdIds: [...history.recentClueBirdIds, ...newClueBirdIds].slice(-14),
+    clueVariantByBird: nextClueVariants,
+  };
+
+  return { questions, updatedHistory };
 }
 
 export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps) {
@@ -65,24 +185,45 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
   const [roundXp, setRoundXp] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const startNewRound = useCallback(
-    (nextFilter: AbundanceGroup | 'ALL' = poolFilter) => {
-      setQuestions(buildRoundQuestions(progress, nextFilter));
-      setQIndex(0);
-      setSelectedId(null);
-      setUsedHint(false);
-      setRoundScore(0);
-      setRoundXp(0);
-      setFinished(false);
-    },
-    [progress, poolFilter]
-  );
+  const initializedRef = useRef(false);
+  const historyRef = useRef<SpotterSessionHistory>({
+    recentBirdIds: [],
+    recentClueBirdIds: [],
+    clueVariantByBird: {},
+  });
+
+  const startNewRound = (nextFilter: AbundanceGroup | 'ALL' = poolFilter) => {
+    const { questions: nextQs, updatedHistory } = buildRoundQuestions(
+      progress,
+      nextFilter,
+      historyRef.current
+    );
+    historyRef.current = updatedHistory;
+    saveSessionHistory(updatedHistory);
+
+    setQuestions(nextQs);
+    setQIndex(0);
+    setSelectedId(null);
+    setUsedHint(false);
+    setRoundScore(0);
+    setRoundXp(0);
+    setFinished(false);
+  };
 
   useEffect(() => {
-    if (questions.length === 0) {
-      setQuestions(buildRoundQuestions(progress, poolFilter));
-    }
-  }, [questions.length, progress, poolFilter]);
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    const savedHist = loadSessionHistory();
+    historyRef.current = savedHist;
+    const { questions: initialQs, updatedHistory } = buildRoundQuestions(
+      progress,
+      poolFilter,
+      savedHist
+    );
+    historyRef.current = updatedHistory;
+    saveSessionHistory(updatedHistory);
+    setQuestions(initialQs);
+  }, [progress, poolFilter]);
 
   const handlePoolChange = (next: AbundanceGroup | 'ALL') => {
     setPoolFilter(next);
@@ -137,7 +278,7 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
         <p className="text-sm theme-secondary genesis-body-font">
           {pct >= 85
             ? 'Sharp eyes! Ready for the next abundance tier?'
-            : 'Missed birds automatically appear more often in your next patrol.'}
+            : 'Missed birds automatically appear more often in future patrols.'}
         </p>
 
         <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
@@ -239,13 +380,11 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
                 )}
               </div>
 
-              <div className="aspect-[4/3] w-full bg-slate-950 app-frame">
-                <img
-                  src={current.target.image}
-                  alt="Mystery Yellowstone Bird"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
+              <BirdPhoto
+                src={current.target.image}
+                alt="Mystery Yellowstone Bird"
+                className="aspect-[4/3] w-full app-frame"
+              />
 
               <BirdSoundButton
                 birdId={current.target.id}
@@ -332,17 +471,19 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
             </div>
           </div>
         ) : (
-          /* Reverse Lore-to-Photo Round */
+          /* Clue-to-Photo Round (Zero Name Leaks + Same-Family Distractors) */
           <div className="p-5 sm:p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-black uppercase tracking-[0.14em] theme-highlight">
-                <span className="retro-glyph">► </span>Match the Local Lore to the Bird
+                <span className="retro-glyph">► </span>
+                {current.clue?.heading ?? 'Match the Park Lore to the Bird'}
               </span>
               <div className="flex items-center gap-2">
                 <BirdSoundButton
                   birdId={current.target.id}
                   scientificName={current.target.scientificName}
                   compact
+                  showCredit={isAnswered}
                 />
                 {!isAnswered && !usedHint && (
                   <button
@@ -357,10 +498,7 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
 
             <div className="genesis-subpanel p-4 space-y-2">
               <p className="text-sm sm:text-base text-white leading-relaxed genesis-body-font">
-                {current.target.nwWyomingSecret.replaceAll(
-                  current.target.commonName.replace(/\s*\([^)]*\)/g, ''),
-                  'this Yellowstone bird'
-                )}
+                {current.clue?.clueText}
               </p>
               {usedHint && (
                 <p className="text-xs theme-highlight genesis-body-font pt-1">
@@ -394,13 +532,11 @@ export default function WinterSpotter({ progress, onAnswer }: WinterSpotterProps
                       !isAnswered ? 'cursor-pointer' : 'cursor-default'
                     } ${cardStyle}`}
                   >
-                    <div className="aspect-[4/3] w-full bg-slate-950 overflow-hidden">
-                      <img
-                        src={choice.image}
-                        alt={choice.commonName}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
+                    <BirdPhoto
+                      src={choice.image}
+                      alt={choice.commonName}
+                      className="aspect-[4/3] w-full"
+                    />
                     <div className="p-2.5">
                       <div className="text-xs font-black uppercase tracking-wide text-white truncate">
                         {choice.commonName}

@@ -622,7 +622,7 @@ export const COMMON_BIRDS: BirdSpecies[] = [
     lookalikeTip:
       'The only brown-backed woodpecker in Yellowstone; flashes a unmistakable white rump patch as it bounds away.',
     nwWyomingSecret:
-      'Yellowstone sits near theRocky Mountain hybrid zone, though nearly all park Flickers are handsome Western "Red-shafted" birds that hop right onto bare thermal ground and Mammoth junipers in winter!',
+      'Yellowstone sits near the Rocky Mountain hybrid zone, though nearly all park Flickers are handsome Western "Red-shafted" birds that hop right onto bare thermal ground and Mammoth junipers in winter!',
     guestHook:
       '"When that big brown woodpecker flies, watch underneath its wings—Western Northern Flickers flash bright salmon-red feather shafts colored by pigments in winter berries!"',
     winterSurvival:

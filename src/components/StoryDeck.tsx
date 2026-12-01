@@ -11,6 +11,7 @@ import {
 } from '@/data/birds';
 import { BirdMasteryRecord, getBirdMasteryLevel } from '@/lib/progress';
 import BirdSoundButton from '@/components/BirdSoundButton';
+import BirdPhoto from '@/components/BirdPhoto';
 
 interface StoryDeckProps {
   birdRecords: Record<string, BirdMasteryRecord>;
@@ -174,13 +175,11 @@ export default function StoryDeck({
             {/* Left Column: Bird Photo & Name Plate */}
             <div className="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r app-divider flex flex-col justify-between space-y-4 bg-black/20">
               <div className="space-y-3">
-                <div className="aspect-[4/3] w-full bg-slate-950 app-frame relative">
-                  <img
-                    src={activeBird.image}
-                    alt={activeBird.commonName}
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
+                <BirdPhoto
+                  src={activeBird.image}
+                  alt={activeBird.commonName}
+                  className="aspect-[4/3] w-full app-frame"
+                />
 
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-[0.16em] theme-highlight">

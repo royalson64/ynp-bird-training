@@ -71,17 +71,34 @@ export function getBirdMasteryLevel(rec?: BirdMasteryRecord): 0 | 1 | 2 | 3 {
   return 0;
 }
 
-/** Spaced-repetition weight within the chosen abundance pool */
+/** Spaced-repetition weight within the chosen abundance pool, respecting recent cooldowns */
 export function pickWeightedBirds(
   progress: GuideProgress,
   count: number,
-  abundanceFilter: AbundanceGroup | 'ALL' = 'common'
+  abundanceFilter: AbundanceGroup | 'ALL' = 'common',
+  excludeIds?: ReadonlySet<string>
 ): BirdSpecies[] {
-  const sourceBirds =
+  const fullPool =
     abundanceFilter === 'ALL'
       ? BIRDS
       : BIRDS.filter((b) => b.abundance === abundanceFilter);
 
+  // Exclude recently asked birds whenever the pool has enough remaining species
+  let sourceBirds = fullPool;
+  if (excludeIds && excludeIds.size > 0 && fullPool.length > count) {
+    const filtered = fullPool.filter((b) => !excludeIds.has(b.id));
+    if (filtered.length >= count) {
+      sourceBirds = filtered;
+    } else {
+      // Keep as many unasked birds as possible, then top up with oldest-asked
+      const excludedArr = [...excludeIds];
+      const keepExcludedCount = count - filtered.length;
+      const oldestAllowed = new Set(excludedArr.slice(0, keepExcludedCount));
+      sourceBirds = fullPool.filter((b) => !excludeIds.has(b.id) || oldestAllowed.has(b.id));
+    }
+  }
+
+  const now = Date.now();
   const weighted = sourceBirds.map((bird) => {
     const rec = progress.birds[bird.id];
     const level = getBirdMasteryLevel(rec);
@@ -90,6 +107,17 @@ export function pickWeightedBirds(
     if (level === 1) weight += 5;
     if (level === 2) weight += 2;
     if (rec && rec.missed > rec.correct) weight += 10;
+
+    // Cooldown penalty for birds practiced in the last few minutes
+    if (rec?.lastPracticed) {
+      const ageMs = now - rec.lastPracticed;
+      if (ageMs < 3 * 60 * 1000) {
+        weight *= 0.2;
+      } else if (ageMs < 10 * 60 * 1000) {
+        weight *= 0.5;
+      }
+    }
+
     weight *= 0.75 + Math.random() * 0.5;
     return { bird, weight };
   });

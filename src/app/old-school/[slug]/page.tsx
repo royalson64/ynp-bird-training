@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BIRDS } from '@/data/birds';
 import BirdSoundButton from '@/components/BirdSoundButton';
+import BirdPhoto from '@/components/BirdPhoto';
 import SlideJumpPicker from '@/components/SlideJumpPicker';
 
 export function generateStaticParams() {
@@ -136,13 +137,11 @@ export default async function OldSchoolSpeciesSlidePage({
             {/* Left Column */}
             <div className="lg:col-span-5 space-y-5">
               <div className="genesis-subpanel p-2.5">
-                <div className="aspect-[4/3] bg-slate-950 app-frame">
-                  <img
-                    src={bird.image}
-                    alt={bird.commonName}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <BirdPhoto
+                  src={bird.image}
+                  alt={bird.commonName}
+                  className="aspect-[4/3] w-full app-frame"
+                />
                 <div className="pt-2 px-1 flex items-center justify-between text-[10px] uppercase tracking-wider theme-secondary">
                   <span>Plate #{slideNum}</span>
                   <span>{bird.funFactBadge}</span>

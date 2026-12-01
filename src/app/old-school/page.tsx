@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
+import BirdPhoto from '@/components/BirdPhoto';
 
 function SlideIndexSection({
   title,
@@ -35,11 +36,12 @@ function SlideIndexSection({
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className="text-xs font-black theme-accent w-8 shrink-0">#{padded}</span>
-                <img
+                <BirdPhoto
                   src={bird.image}
                   alt={bird.commonName}
                   loading="lazy"
-                  className="w-12 h-9 object-cover app-frame shrink-0 bg-slate-950"
+                  compact
+                  className="w-12 h-9 app-frame shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-black uppercase tracking-wider text-white group-hover:underline truncate">
