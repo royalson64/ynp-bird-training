@@ -4,12 +4,11 @@
 
 /* ============================================================================
    THEME TOKENS:
-   1. 1990s-blue   -> "1990s (blue)"   (Default Sega Genesis Cobalt)
-   2. 1990s-purple -> "1990s (purple)" (Sega Genesis Royal Neon Purple)
-   3. modern       -> "Modern"         (2026 Clean Glassmorphic Web UI)
+   1. modern       -> "Modern"         (Default 2026 Clean Glassmorphic Web UI)
+   2. 1990s-blue   -> "1990s (blue)"   (Sega Genesis Cobalt)
+   3. 1990s-purple -> "1990s (purple)" (Sega Genesis Royal Neon Purple)
    ============================================================================ */
 
-:root,
 html[data-theme="1990s-blue"] {
   --bg-base: #050512;
   --screen-bg: linear-gradient(180deg, #040410 0%, #090e2c 58%, #130a2b 100%);
@@ -118,6 +117,7 @@ html[data-theme="1990s-purple"] {
   --font-ui: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
+:root,
 html[data-theme="modern"] {
   --bg-base: #090d14;
   --screen-bg:

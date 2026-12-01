@@ -4,16 +4,16 @@ import React, { useEffect, useState } from 'react';
 
 export type AppTheme = '1990s-blue' | '1990s-purple' | 'modern';
 
-const STORAGE_KEY = 'ynp-bird-theme-v1';
+const STORAGE_KEY = 'ynp-bird-theme-v2';
 
 const THEME_OPTIONS: { value: AppTheme; label: string }[] = [
+  { value: 'modern', label: 'Modern' },
   { value: '1990s-blue', label: '1990s (blue)' },
   { value: '1990s-purple', label: '1990s (purple)' },
-  { value: 'modern', label: 'Modern' },
 ];
 
 export default function ThemeSwitcher() {
-  const [theme, setTheme] = useState<AppTheme>('1990s-blue');
+  const [theme, setTheme] = useState<AppTheme>('modern');
 
   useEffect(() => {
     try {
@@ -22,10 +22,10 @@ export default function ThemeSwitcher() {
         setTheme(saved);
         document.documentElement.setAttribute('data-theme', saved);
       } else {
-        document.documentElement.setAttribute('data-theme', '1990s-blue');
+        document.documentElement.setAttribute('data-theme', 'modern');
       }
     } catch {
-      document.documentElement.setAttribute('data-theme', '1990s-blue');
+      document.documentElement.setAttribute('data-theme', 'modern');
     }
   }, []);
 
