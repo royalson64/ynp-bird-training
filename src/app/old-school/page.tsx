@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
 import BirdPhoto from '@/components/BirdPhoto';
+
+const GROUP_STORAGE_KEY = 'ynp-old-school-group-v1';
 
 function SlideIndexSection({
   title,
@@ -69,6 +71,26 @@ function SlideIndexSection({
 
 export default function OldSchoolIndexPage() {
   const [groupFilter, setGroupFilter] = useState<'ALL' | AbundanceGroup>('ALL');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(GROUP_STORAGE_KEY);
+      if (saved === 'ALL' || saved === 'common' || saved === 'less-common' || saved === 'rare') {
+        setGroupFilter(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleGroupChange = (next: 'ALL' | AbundanceGroup) => {
+    setGroupFilter(next);
+    try {
+      window.localStorage.setItem(GROUP_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const numberedBirds = BIRDS.map((bird, index) => ({
     bird,
@@ -140,7 +162,7 @@ export default function OldSchoolIndexPage() {
               </span>
               <select
                 value={groupFilter}
-                onChange={(e) => setGroupFilter(e.target.value as 'ALL' | AbundanceGroup)}
+                onChange={(e) => handleGroupChange(e.target.value as 'ALL' | AbundanceGroup)}
                 className="genesis-select w-full sm:w-52 px-3 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <option value="ALL">All Groups ({BIRDS.length})</option>
