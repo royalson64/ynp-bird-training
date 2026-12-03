@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ABUNDANCE_GROUPS, AbundanceGroup, BIRDS, BirdSpecies } from '@/data/birds';
+import { BIRD_TYPE_OPTIONS, BirdTypeFilter, getBirdType } from '@/lib/bird-types';
 import BirdPhoto from '@/components/BirdPhoto';
 
 const GROUP_STORAGE_KEY = 'ynp-old-school-group-v1';
+const TYPE_STORAGE_KEY = 'ynp-old-school-type-v1';
 
 function SlideIndexSection({
   title,
@@ -71,12 +73,28 @@ function SlideIndexSection({
 
 export default function OldSchoolIndexPage() {
   const [groupFilter, setGroupFilter] = useState<'ALL' | AbundanceGroup>('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | BirdTypeFilter>('ALL');
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(GROUP_STORAGE_KEY);
-      if (saved === 'ALL' || saved === 'common' || saved === 'less-common' || saved === 'rare') {
-        setGroupFilter(saved);
+      const savedGroup = window.localStorage.getItem(GROUP_STORAGE_KEY);
+      if (
+        savedGroup === 'ALL' ||
+        savedGroup === 'common' ||
+        savedGroup === 'less-common' ||
+        savedGroup === 'rare'
+      ) {
+        setGroupFilter(savedGroup);
+      }
+      const savedType = window.localStorage.getItem(TYPE_STORAGE_KEY);
+      if (
+        savedType === 'ALL' ||
+        savedType === 'raptors' ||
+        savedType === 'water-birds' ||
+        savedType === 'woodpeckers' ||
+        savedType === 'songbirds'
+      ) {
+        setTypeFilter(savedType);
       }
     } catch {
       // ignore storage errors
@@ -92,23 +110,67 @@ export default function OldSchoolIndexPage() {
     }
   };
 
-  const numberedBirds = BIRDS.map((bird, index) => ({
-    bird,
-    slideNumber: index + 1,
-  }));
+  const handleTypeChange = (next: 'ALL' | BirdTypeFilter) => {
+    setTypeFilter(next);
+    try {
+      window.localStorage.setItem(TYPE_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
-  const commonItems = numberedBirds.filter(({ bird }) => bird.abundance === 'common');
-  const lessCommonItems = numberedBirds.filter(({ bird }) => bird.abundance === 'less-common');
-  const rareItems = numberedBirds.filter(({ bird }) => bird.abundance === 'rare');
+  const numberedBirds = useMemo(
+    () =>
+      BIRDS.map((bird, index) => ({
+        bird,
+        slideNumber: index + 1,
+        birdType: getBirdType(bird),
+      })),
+    []
+  );
 
-  const firstVisible =
-    groupFilter === 'common'
-      ? commonItems[0]
-      : groupFilter === 'less-common'
-      ? lessCommonItems[0]
-      : groupFilter === 'rare'
-      ? rareItems[0]
-      : numberedBirds[0];
+  // Counts dynamically reflect the companion filter so dropdown numbers always match
+  const groupPoolForTypeCounts = useMemo(
+    () =>
+      groupFilter === 'ALL'
+        ? numberedBirds
+        : numberedBirds.filter(({ bird }) => bird.abundance === groupFilter),
+    [numberedBirds, groupFilter]
+  );
+
+  const typePoolForGroupCounts = useMemo(
+    () =>
+      typeFilter === 'ALL'
+        ? numberedBirds
+        : numberedBirds.filter(({ birdType }) => birdType === typeFilter),
+    [numberedBirds, typeFilter]
+  );
+
+  const filteredBirds = useMemo(
+    () =>
+      numberedBirds.filter(({ bird, birdType }) => {
+        if (groupFilter !== 'ALL' && bird.abundance !== groupFilter) return false;
+        if (typeFilter !== 'ALL' && birdType !== typeFilter) return false;
+        return true;
+      }),
+    [numberedBirds, groupFilter, typeFilter]
+  );
+
+  const commonItems = filteredBirds.filter(({ bird }) => bird.abundance === 'common');
+  const lessCommonItems = filteredBirds.filter(({ bird }) => bird.abundance === 'less-common');
+  const rareItems = filteredBirds.filter(({ bird }) => bird.abundance === 'rare');
+
+  const firstVisible = filteredBirds[0];
+
+  const formatSectionSubtitle = (items: { slideNumber: number }[]) => {
+    if (items.length === 0) return '';
+    if (typeFilter !== 'ALL') {
+      return `${items.length} ${items.length === 1 ? 'Species' : 'Species'} Matching Type`;
+    }
+    const first = String(items[0].slideNumber).padStart(2, '0');
+    const last = String(items[items.length - 1].slideNumber).padStart(2, '0');
+    return `Slides #${first} – #${last} · ${items.length} Species`;
+  };
 
   return (
     <div className="relative min-h-screen genesis-screen text-white flex flex-col overflow-x-hidden">
@@ -140,22 +202,34 @@ export default function OldSchoolIndexPage() {
 
       {/* Main Content */}
       <main className="relative z-20 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-        {/* Top Banner + Common / Less Common / Rare Group Picker */}
-        <div className="genesis-panel p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="text-[11px] uppercase tracking-[0.2em] theme-accent font-bold">
-              Yellowstone Winter Bird Checklist · {BIRDS.length} Species
+        {/* Top Banner + Sticky Abundance & Bird Type Pickers */}
+        <div className="genesis-panel p-6 sm:p-8 flex flex-col gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-[11px] uppercase tracking-[0.2em] theme-accent font-bold">
+                Yellowstone Winter Bird Checklist · {filteredBirds.length} of {BIRDS.length} Shown
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wider genesis-chrome-title">
+                Species Slide Index
+              </h1>
+              <p className="text-xs sm:text-sm theme-secondary genesis-body-font max-w-xl">
+                Filter by winter abundance and bird type, or step sequentially through all{' '}
+                {BIRDS.length} static reference slides.
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wider genesis-chrome-title">
-              Species Slide Index
-            </h1>
-            <p className="text-xs sm:text-sm theme-secondary genesis-body-font max-w-xl">
-              Filter by winter abundance group or step sequentially through all {BIRDS.length}{' '}
-              static reference slides.
-            </p>
+
+            {firstVisible && (
+              <Link
+                href={`/old-school/${firstVisible.bird.id}`}
+                className="genesis-btn app-btn-active px-5 py-2.5 font-black text-xs uppercase tracking-[0.14em] text-center shrink-0 self-start lg:self-center transition"
+              >
+                <span className="retro-glyph">► </span>Start Slide #
+                {String(firstVisible.slideNumber).padStart(2, '0')}
+              </Link>
+            )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t app-divider">
             <label className="space-y-1">
               <span className="block text-[10px] font-black uppercase tracking-[0.18em] theme-accent">
                 Abundance Group
@@ -163,64 +237,88 @@ export default function OldSchoolIndexPage() {
               <select
                 value={groupFilter}
                 onChange={(e) => handleGroupChange(e.target.value as 'ALL' | AbundanceGroup)}
-                className="genesis-select w-full sm:w-52 px-3 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="genesis-select w-full px-3 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
-                <option value="ALL">All Groups ({BIRDS.length})</option>
-                {ABUNDANCE_GROUPS.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.label} ({g.count})
-                  </option>
-                ))}
+                <option value="ALL">All Groups ({typePoolForGroupCounts.length})</option>
+                {ABUNDANCE_GROUPS.map((g) => {
+                  const cnt = typePoolForGroupCounts.filter(
+                    ({ bird }) => bird.abundance === g.id
+                  ).length;
+                  return (
+                    <option key={g.id} value={g.id}>
+                      {g.label} ({cnt})
+                    </option>
+                  );
+                })}
               </select>
             </label>
 
-            {firstVisible && (
-              <Link
-                href={`/old-school/${firstVisible.bird.id}`}
-                className="genesis-btn app-btn-active px-5 py-2.5 font-black text-xs uppercase tracking-[0.14em] text-center transition"
+            <label className="space-y-1">
+              <span className="block text-[10px] font-black uppercase tracking-[0.18em] theme-accent">
+                Bird Type
+              </span>
+              <select
+                value={typeFilter}
+                onChange={(e) => handleTypeChange(e.target.value as 'ALL' | BirdTypeFilter)}
+                className="genesis-select w-full px-3 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
-                <span className="retro-glyph">► </span>Start Slide #
-                {String(firstVisible.slideNumber).padStart(2, '0')}
-              </Link>
-            )}
+                <option value="ALL">All Types ({groupPoolForTypeCounts.length})</option>
+                {BIRD_TYPE_OPTIONS.map((opt) => {
+                  const cnt = groupPoolForTypeCounts.filter(
+                    ({ birdType }) => birdType === opt.id
+                  ).length;
+                  return (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label} ({cnt})
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
           </div>
         </div>
 
-        {(groupFilter === 'ALL' || groupFilter === 'common') && (
-          <SlideIndexSection
-            title="Common"
-            subtitle={`Slides #01 – #${String(commonItems.length).padStart(2, '0')} · ${
-              commonItems.length
-            } Species`}
-            items={commonItems}
-          />
-        )}
+        {filteredBirds.length === 0 ? (
+          <div className="genesis-panel p-10 text-center space-y-4">
+            <p className="text-sm uppercase tracking-wider theme-secondary">
+              No species match both filters.
+            </p>
+            <button
+              onClick={() => {
+                handleGroupChange('ALL');
+                handleTypeChange('ALL');
+              }}
+              className="genesis-btn app-btn-active px-5 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer"
+            >
+              <span className="retro-glyph">► </span>Reset Filters
+            </button>
+          </div>
+        ) : (
+          <>
+            {(groupFilter === 'ALL' || groupFilter === 'common') && (
+              <SlideIndexSection
+                title="Common"
+                subtitle={formatSectionSubtitle(commonItems)}
+                items={commonItems}
+              />
+            )}
 
-        {(groupFilter === 'ALL' || groupFilter === 'less-common') && (
-          <SlideIndexSection
-            title="Less Common"
-            subtitle={`Slides #${String(lessCommonItems[0]?.slideNumber ?? 28).padStart(
-              2,
-              '0'
-            )} – #${String(
-              lessCommonItems[lessCommonItems.length - 1]?.slideNumber ?? 65
-            ).padStart(2, '0')} · ${lessCommonItems.length} Species`}
-            items={lessCommonItems}
-          />
-        )}
+            {(groupFilter === 'ALL' || groupFilter === 'less-common') && (
+              <SlideIndexSection
+                title="Less Common"
+                subtitle={formatSectionSubtitle(lessCommonItems)}
+                items={lessCommonItems}
+              />
+            )}
 
-        {(groupFilter === 'ALL' || groupFilter === 'rare') && (
-          <SlideIndexSection
-            title="Rare"
-            subtitle={`Slides #${String(rareItems[0]?.slideNumber ?? 66).padStart(
-              2,
-              '0'
-            )} – #${String(rareItems[rareItems.length - 1]?.slideNumber ?? 85).padStart(
-              2,
-              '0'
-            )} · ${rareItems.length} Species`}
-            items={rareItems}
-          />
+            {(groupFilter === 'ALL' || groupFilter === 'rare') && (
+              <SlideIndexSection
+                title="Rare"
+                subtitle={formatSectionSubtitle(rareItems)}
+                items={rareItems}
+              />
+            )}
+          </>
         )}
       </main>
 
