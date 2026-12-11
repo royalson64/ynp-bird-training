@@ -29,38 +29,43 @@ async function exists(p) {
   }
 }
 
-async function ensureAssetSet(birdIds, subdir, ext) {
+async function ensureAssetFiles(fileNames, subdir) {
   const outDir = path.join(process.cwd(), 'public', subdir);
   await fs.mkdir(outDir, { recursive: true });
   const missing = [];
-  for (const id of birdIds) {
-    const filePath = path.join(outDir, `${id}.${ext}`);
+  for (const name of fileNames) {
+    const filePath = path.join(outDir, name);
     if (!(await exists(filePath))) {
-      missing.push(id);
+      missing.push(name);
     }
   }
   if (missing.length === 0) {
-    console.log(`All ${birdIds.length} ${subdir} assets present in public/${subdir}/.`);
+    console.log(`All ${fileNames.length} ${subdir} assets present in public/${subdir}/.`);
     return;
   }
   console.log(`Fetching ${missing.length} ${subdir} assets from GitHub repository...`);
   await Promise.all(
-    missing.map(async (id) => {
-      const url = `${RAW_BASE}/${subdir}/${id}.${ext}`;
+    missing.map(async (name) => {
+      const url = `${RAW_BASE}/${subdir}/${name}`;
       const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url}: ${res.status}`);
       }
       const buf = Buffer.from(await res.arrayBuffer());
-      await fs.writeFile(path.join(outDir, `${id}.${ext}`), buf);
+      await fs.writeFile(path.join(outDir, name), buf);
     })
   );
 }
 
 async function main() {
   const birdIds = await loadBirdIds();
-  await ensureAssetSet(birdIds, 'birds', 'jpg');
-  await ensureAssetSet(birdIds, 'sounds', 'mp3');
+  const photoFiles = [];
+  for (const id of birdIds) {
+    photoFiles.push(`${id}.jpg`, `${id}-2.jpg`, `${id}-3.jpg`);
+  }
+  const soundFiles = birdIds.map((id) => `${id}.mp3`);
+  await ensureAssetFiles(photoFiles, 'birds');
+  await ensureAssetFiles(soundFiles, 'sounds');
 }
 
 main().catch((err) => {

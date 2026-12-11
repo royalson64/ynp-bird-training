@@ -2,8 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BIRDS } from '@/data/birds';
+import { getBirdTypeSingularLabel } from '@/lib/bird-types';
 import BirdSoundButton from '@/components/BirdSoundButton';
-import BirdPhoto from '@/components/BirdPhoto';
+import BirdPhotoCarousel from '@/components/BirdPhotoCarousel';
 import SlideJumpPicker from '@/components/SlideJumpPicker';
 
 export function generateStaticParams() {
@@ -52,6 +53,7 @@ export default async function OldSchoolSpeciesSlidePage({
       : bird.abundance === 'less-common'
       ? 'Less Common'
       : 'Rare';
+  const typeLabel = getBirdTypeSingularLabel(bird);
 
   return (
     <div className="relative min-h-screen genesis-screen text-white flex flex-col overflow-x-hidden">
@@ -129,24 +131,23 @@ export default async function OldSchoolSpeciesSlidePage({
               </h1>
             </div>
             <span className="genesis-subpanel px-3 py-1 text-[11px] font-bold uppercase tracking-wider theme-highlight">
-              {groupLabel} · {bird.seasonBadge}
+              {groupLabel} · {typeLabel} · {bird.seasonBadge}
             </span>
           </div>
 
           <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
-            {/* Left Column */}
+            {/* Left Column: 3-Photo Field Guide Carousel + Call + Quick Stats */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="genesis-subpanel p-2.5">
-                <BirdPhoto
-                  src={bird.image}
-                  alt={bird.commonName}
-                  className="aspect-[4/3] w-full app-frame"
+              <div className="genesis-subpanel p-3">
+                <BirdPhotoCarousel
+                  birdId={bird.id}
+                  commonName={bird.commonName}
+                  primaryImage={bird.image}
+                  primaryCredit={bird.photoCredit}
+                  plateNumber={slideNum}
+                  funFactBadge={bird.funFactBadge}
                 />
-                <div className="pt-2 px-1 flex items-center justify-between text-[10px] uppercase tracking-wider theme-secondary">
-                  <span>Plate #{slideNum}</span>
-                  <span>{bird.funFactBadge}</span>
-                </div>
-                <div className="pt-2.5">
+                <div className="pt-3">
                   <BirdSoundButton
                     birdId={bird.id}
                     scientificName={bird.scientificName}
@@ -157,17 +158,25 @@ export default async function OldSchoolSpeciesSlidePage({
 
               <div className="genesis-subpanel divide-y app-divider text-xs overflow-hidden">
                 <div className="app-panel-header px-3.5 py-2 font-black uppercase tracking-widest theme-highlight">
-                  Species Stats
+                  Field Guide Specs
                 </div>
                 <div className="p-3 space-y-1">
                   <div className="text-[10px] uppercase tracking-widest theme-accent">Size</div>
                   <div className="text-slate-100 genesis-body-font">{bird.sizeSummary}</div>
                 </div>
-                <div className="p-3 space-y-1">
-                  <div className="text-[10px] uppercase tracking-widest theme-accent">
-                    Winter Group
+                <div className="p-3 grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <div className="text-[10px] uppercase tracking-widest theme-accent">
+                      Abundance
+                    </div>
+                    <div className="theme-highlight font-bold uppercase">{groupLabel}</div>
                   </div>
-                  <div className="theme-highlight font-bold uppercase">{groupLabel}</div>
+                  <div className="space-y-1">
+                    <div className="text-[10px] uppercase tracking-widest theme-accent">
+                      Bird Type
+                    </div>
+                    <div className="text-slate-100 font-bold uppercase">{typeLabel}</div>
+                  </div>
                 </div>
                 <div className="p-3 space-y-1">
                   <div className="text-[10px] uppercase tracking-widest theme-accent">Call</div>

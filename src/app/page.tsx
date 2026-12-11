@@ -77,7 +77,7 @@ export default function LandingChoicePage() {
               <span className="retro-glyph opacity-0">◄</span>
             </div>
             <p className="mt-1 text-xs opacity-80 font-normal">
-              Static slide deck &amp; species index.
+              YNP pocket field guide &amp; offline slide deck.
             </p>
           </Link>
 

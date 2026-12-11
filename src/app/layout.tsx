@@ -1,11 +1,28 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
+import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
+
+export const viewport: Viewport = {
+  themeColor: '#090d14',
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
-  title: 'Yellowstone Bird Host · Snowmobile Guide Training',
+  title: 'Yellowstone Bird Host · Field Guide & Snowmobile Guide Training',
   description:
-    'Interactive bird identification, NW Wyoming winter lore, and guest storytelling trainer for Yellowstone National Park snowmobile tour guides.',
+    'Offline-ready Yellowstone National Park winter bird field guide, 3-photo species plates, bird calls, and guest storytelling trainer.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'YNP Birds',
+  },
+  icons: {
+    icon: '/icon-192.png',
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 const THEME_INIT_SCRIPT = `
@@ -35,6 +52,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen text-slate-100">
         {children}
+        <ServiceWorkerRegistrar />
         <ThemeSwitcher />
       </body>
     </html>

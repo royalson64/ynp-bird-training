@@ -86,3 +86,12 @@ export function getBirdType(bird: BirdSpecies): ResolvedBirdType {
   if (UPLAND_GAMEBIRD_IDS.has(bird.id)) return 'upland-gamebirds';
   return 'songbirds';
 }
+
+export function getBirdTypeSingularLabel(bird: BirdSpecies): string {
+  const t = getBirdType(bird);
+  if (t === 'raptors') return 'Raptor';
+  if (t === 'water-birds') return 'Water Bird';
+  if (t === 'woodpeckers') return 'Woodpecker';
+  if (t === 'upland-gamebirds') return 'Upland Gamebird';
+  return 'Songbird';
+}
